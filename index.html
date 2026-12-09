@@ -13,16 +13,6 @@
 
   <style>
     body { -webkit-tap-highlight-color: transparent; }
-    .spinner {
-      border: 3px solid rgba(255,255,255,0.3);
-      border-top-color: #fff;
-      border-radius: 50%;
-      width: 18px;
-      height: 18px;
-      animation: spin 0.8s linear infinite;
-      display: inline-block;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
@@ -60,7 +50,7 @@
         </div>
 
         <p id="authError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-          Password non corretta. Riprova.
+          Password non corretta o errore di connessione.
         </p>
 
         <button type="submit" id="loginSubmitBtn"
@@ -71,9 +61,8 @@
     </div>
   </div>
 
-  <!-- CONTENUTO PRINCIPALE (Nascosto fino al login) -->
+  <!-- CONTENUTO PRINCIPALE -->
   <div id="appWrapper" class="hidden pb-16">
-    <!-- Header -->
     <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
       <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
         <div>
@@ -93,11 +82,9 @@
     </header>
 
     <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
-
-      <!-- Avviso errore / stato -->
       <div id="alertBox" class="hidden rounded-xl p-3.5 text-sm font-medium border"></div>
 
-      <!-- Step 1: Modello "DICHIARAZIONE chilometri" -->
+      <!-- Step 1: Modello -->
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -155,7 +142,7 @@
         </div>
       </section>
 
-      <!-- Step 3: Elenco Veicoli della Seduta -->
+      <!-- Step 3: Elenco Veicoli -->
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2">
@@ -182,7 +169,6 @@
           </div>
         </div>
 
-        <!-- Vista Desktop (Tabella) -->
         <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -202,21 +188,36 @@
           </table>
         </div>
 
-        <!-- Vista Mobile (Card) -->
         <div id="mobileCardsContainer" class="md:hidden divide-y divide-slate-200">
           <div class="p-8 text-center text-sm text-slate-400">
             Seleziona una data seduta per visualizzare i veicoli.
           </div>
         </div>
       </section>
-
     </main>
   </div>
 
   <script>
-    const isAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
-    const APP_PASSWORD = 'Volturni@Coll@udi2026';
-    const AUTH_SESSION_KEY = 'sedute_app_authenticated';
+    // INCOLLA QUI L'URL DELLA WEB APP DI GOOGLE APPS SCRIPT (termina con /exec)
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyojLjuIgEutlsOSkHOeAwQ0-cKh5I4Qcmk5Avgn9odrERr5rPAzi8KEazrjfXLt3zM/exec';
+    const AUTH_SESSION_KEY = 'sedute_app_pwd';
+
+    async function callAppsScript(action, payload = {}, customPassword = null) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('INCOLLA_QUI')) {
+        throw new Error('URL di Google Apps Script non configurato nel file index.html.');
+      }
+      const password = customPassword !== null ? customPassword : sessionStorage.getItem(AUTH_SESSION_KEY);
+      const response = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ password, action, payload })
+      });
+      const json = await response.json();
+      if (!json.ok) {
+        throw new Error(json.error || 'Errore nella risposta del server Google.');
+      }
+      return json.data;
+    }
 
     const authEl = {
       gate: document.getElementById('authGate'),
@@ -229,8 +230,8 @@
       logoutBtn: document.getElementById('logoutBtn')
     };
 
-    function unlockApp() {
-      sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+    function unlockApp(pwd) {
+      if (pwd) sessionStorage.setItem(AUTH_SESSION_KEY, pwd);
       authEl.gate.classList.add('hidden');
       authEl.wrapper.classList.remove('hidden');
       initApp();
@@ -250,39 +251,23 @@
 
     authEl.logoutBtn.addEventListener('click', lockApp);
 
-    authEl.form.addEventListener('submit', (e) => {
+    authEl.form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const entered = authEl.input.value;
       authEl.error.classList.add('hidden');
+      authEl.submitBtn.disabled = true;
+      authEl.submitBtn.textContent = 'Verifica in corso...';
 
-      if (isAppsScript) {
-        authEl.submitBtn.disabled = true;
-        authEl.submitBtn.textContent = 'Verifica in corso...';
-        google.script.run
-          .withSuccessHandler((isValid) => {
-            authEl.submitBtn.disabled = false;
-            authEl.submitBtn.textContent = 'Accedi alla Web App';
-            if (isValid) {
-              unlockApp();
-            } else {
-              authEl.error.classList.remove('hidden');
-              authEl.input.select();
-            }
-          })
-          .withFailureHandler(() => {
-            authEl.submitBtn.disabled = false;
-            authEl.submitBtn.textContent = 'Accedi alla Web App';
-            if (entered === APP_PASSWORD) unlockApp();
-            else authEl.error.classList.remove('hidden');
-          })
-          .verifyPassword(entered);
-      } else {
-        if (entered === APP_PASSWORD) {
-          unlockApp();
-        } else {
-          authEl.error.classList.remove('hidden');
-          authEl.input.select();
-        }
+      try {
+        await callAppsScript('verifyPassword', {}, entered);
+        unlockApp(entered);
+      } catch (err) {
+        authEl.error.textContent = err.message;
+        authEl.error.classList.remove('hidden');
+        authEl.input.select();
+      } finally {
+        authEl.submitBtn.disabled = false;
+        authEl.submitBtn.textContent = 'Accedi alla Web App';
       }
     });
 
@@ -386,54 +371,37 @@
       const buffer = await file.arrayBuffer();
       setDocxTemplate(buffer, file.name, 'caricato ora');
 
-      if (isAppsScript) {
-        el.templateStatus.innerHTML += ' &bull; <span class="text-blue-600">Salvataggio su Drive...</span>';
+      el.templateStatus.innerHTML += ' &bull; <span class="text-blue-600">Salvataggio su Drive...</span>';
+      try {
         const b64 = arrayBufferToBase64(buffer);
-        google.script.run
-          .withSuccessHandler(() => {
-            setDocxTemplate(buffer, file.name, 'DICHIARAZIONE chilometri.docx su Drive');
-            showAlert('Modello salvato su Google Drive come "DICHIARAZIONE chilometri.docx".', 'success');
-          })
-          .withFailureHandler((err) => {
-            showAlert('Modello caricato localmente, ma errore nel salvataggio su Drive: ' + err.message, 'error');
-          })
-          .saveTemplateToDrive(b64);
+        await callAppsScript('saveTemplateToDrive', { base64Data: b64 });
+        setDocxTemplate(buffer, file.name, 'DICHIARAZIONE chilometri.docx su Drive');
+        showAlert('Modello salvato su Google Drive come "DICHIARAZIONE chilometri.docx".', 'success');
+      } catch (err) {
+        showAlert('Modello caricato localmente, ma errore nel salvataggio su Drive: ' + err.message, 'error');
       }
     });
 
-    function initApp() {
-      if (!isAppsScript) {
-        loadCachedLocalTemplate();
-        el.envBadge.textContent = 'Modalità GitHub / Locale';
-        el.envBadge.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
-        if (!state.templateBuffer) {
-          el.templateStatus.textContent = 'Nessun modello caricato. Seleziona il tuo file .docx qui accanto.';
-        }
-        loadDemoData();
-        return;
-      }
-
+    async function initApp() {
       el.fileSelect.innerHTML = '<option value="">Ricerca cartelle Drive in corso...</option>';
-      google.script.run
-        .withSuccessHandler((res) => {
-          const tpl = res.template;
-          if (tpl && tpl.found) {
-            if (tpl.type === 'gdoc') {
-              setGDocTemplate(tpl.id, tpl.name);
-            } else if (tpl.base64) {
-              setDocxTemplate(base64ToArrayBuffer(tpl.base64), tpl.name, 'Google Drive');
-            }
-          } else if (!loadCachedLocalTemplate()) {
-            el.templateStatus.innerHTML = '<span class="text-amber-600 font-semibold">Modello "DICHIARAZIONE chilometri" non trovato su Drive:</span> caricalo qui accanto.';
+      try {
+        const res = await callAppsScript('getInitialData');
+        const tpl = res.template;
+        if (tpl && tpl.found) {
+          if (tpl.type === 'gdoc') {
+            setGDocTemplate(tpl.id, tpl.name);
+          } else if (tpl.base64) {
+            setDocxTemplate(base64ToArrayBuffer(tpl.base64), tpl.name, 'Google Drive');
           }
+        } else if (!loadCachedLocalTemplate()) {
+          el.templateStatus.innerHTML = '<span class="text-amber-600 font-semibold">Modello "DICHIARAZIONE chilometri" non trovato su Drive:</span> caricalo qui accanto.';
+        }
 
-          state.spreadsheets = res.spreadsheets || [];
-          renderFileSelect();
-        })
-        .withFailureHandler((err) => {
-          showAlert('Errore di connessione a Google Drive: ' + err.message, 'error');
-        })
-        .getInitialData();
+        state.spreadsheets = res.spreadsheets || [];
+        renderFileSelect();
+      } catch (err) {
+        showAlert('Errore di connessione a Google Drive: ' + err.message, 'error');
+      }
     }
 
     function renderFileSelect() {
@@ -456,7 +424,7 @@
       onFileChange();
     }
 
-    function onFileChange() {
+    async function onFileChange() {
       const fileId = el.fileSelect.value;
       state.currentFileId = fileId;
       state.rows = [];
@@ -471,49 +439,40 @@
       el.tabSelect.disabled = true;
       el.tabSelect.innerHTML = '<option value="">Caricamento date seduta...</option>';
 
-      if (!isAppsScript) {
+      try {
+        const res = await callAppsScript('getSheetTabs', { fileId });
+        const tabs = [...(res.dateTabs || []), ...(res.otherTabs || [])];
+        if (tabs.length === 0) {
+          el.tabSelect.innerHTML = '<option value="">Nessuna scheda trovata</option>';
+          return;
+        }
+
+        const todayStr = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        let defaultTab = (res.dateTabs && res.dateTabs.length > 0) ? res.dateTabs[0] : tabs[0];
+        if (tabs.includes(todayStr)) defaultTab = todayStr;
+
+        let html = '';
+        if (res.dateTabs && res.dateTabs.length > 0) {
+          html += `<optgroup label="Date Sedute">` +
+            res.dateTabs.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
+            `</optgroup>`;
+        }
+        if (res.otherTabs && res.otherTabs.length > 0) {
+          html += `<optgroup label="Altre Schede">` +
+            res.otherTabs.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
+            `</optgroup>`;
+        }
+
+        el.tabSelect.innerHTML = html;
         el.tabSelect.disabled = false;
-        el.tabSelect.innerHTML = '<option value="04/12/2026">04/12/2026</option>';
+        el.tabSelect.value = defaultTab;
         onTabChange();
-        return;
+      } catch (err) {
+        showAlert('Errore lettura schede: ' + err.message, 'error');
       }
-
-      google.script.run
-        .withSuccessHandler((res) => {
-          const tabs = [...(res.dateTabs || []), ...(res.otherTabs || [])];
-          if (tabs.length === 0) {
-            el.tabSelect.innerHTML = '<option value="">Nessuna scheda trovata</option>';
-            return;
-          }
-
-          const todayStr = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
-          let defaultTab = (res.dateTabs && res.dateTabs.length > 0) ? res.dateTabs[0] : tabs[0];
-          if (tabs.includes(todayStr)) defaultTab = todayStr;
-
-          let html = '';
-          if (res.dateTabs && res.dateTabs.length > 0) {
-            html += `<optgroup label="Date Sedute">` +
-              res.dateTabs.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
-              `</optgroup>`;
-          }
-          if (res.otherTabs && res.otherTabs.length > 0) {
-            html += `<optgroup label="Altre Schede">` +
-              res.otherTabs.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
-              `</optgroup>`;
-          }
-
-          el.tabSelect.innerHTML = html;
-          el.tabSelect.disabled = false;
-          el.tabSelect.value = defaultTab;
-          onTabChange();
-        })
-        .withFailureHandler((err) => {
-          showAlert('Errore lettura schede: ' + err.message, 'error');
-        })
-        .getSheetTabs(fileId);
     }
 
-    function onTabChange() {
+    async function onTabChange() {
       const sheetName = el.tabSelect.value;
       state.currentDate = sheetName;
       if (!sheetName || !state.currentFileId) return;
@@ -521,20 +480,16 @@
       el.desktopTableBody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-slate-400">Lettura dati seduta...</td></tr>';
       el.mobileCardsContainer.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">Lettura dati seduta...</div>';
 
-      if (!isAppsScript) {
-        loadDemoData();
-        return;
+      try {
+        const rows = await callAppsScript('getSessionRows', {
+          fileId: state.currentFileId,
+          sheetName
+        });
+        state.rows = rows || [];
+        renderRows();
+      } catch (err) {
+        showAlert('Errore lettura righe: ' + err.message, 'error');
       }
-
-      google.script.run
-        .withSuccessHandler((rows) => {
-          state.rows = rows || [];
-          renderRows();
-        })
-        .withFailureHandler((err) => {
-          showAlert('Errore lettura righe: ' + err.message, 'error');
-        })
-        .getSessionRows(state.currentFileId, sheetName);
     }
 
     function renderRows() {
@@ -673,7 +628,7 @@
       return 'SENZA_DATA';
     }
 
-    function downloadSingleDoc(index) {
+    async function downloadSingleDoc(index) {
       const row = state.rows.find(r => r.index === index);
       if (!row) return;
 
@@ -682,18 +637,21 @@
 
       if (state.templateType === 'gdoc' && state.templateId) {
         showAlert(`Generazione di ${filename.replace(/\.docx$/i, '')} su Drive in corso...`, 'info');
-        google.script.run
-          .withSuccessHandler((res) => {
-            showAlert(`Creato su Drive in ${res.fullPath}: ${res.fileName}`, 'success');
-          })
-          .withFailureHandler((err) => {
-            showAlert('Errore generazione Google Doc: ' + err.message, 'error');
-          })
-          .compileAndSaveGDocToDrive(state.templateId, filename, getMonthYearFolder(), {
-            cliente: row.cliente,
-            targa: row.targa,
-            data: state.currentDate
+        try {
+          const res = await callAppsScript('compileAndSaveGDocToDrive', {
+            templateId: state.templateId,
+            fileName: filename,
+            monthYearFolderName: getMonthYearFolder(),
+            docPayload: {
+              cliente: row.cliente,
+              targa: row.targa,
+              data: state.currentDate
+            }
           });
+          showAlert(`Creato su Drive in ${res.fullPath}: ${res.fileName}`, 'success');
+        } catch (err) {
+          showAlert('Errore generazione Google Doc: ' + err.message, 'error');
+        }
         return;
       }
 
@@ -708,33 +666,35 @@
       }
     }
 
-    el.downloadAllBtn.addEventListener('click', () => {
+    el.downloadAllBtn.addEventListener('click', async () => {
       if (state.rows.length === 0) return;
 
       if (state.templateType === 'gdoc' && state.templateId) {
         showAlert(`Generazione di ${state.rows.length} documenti su Drive in corso...`, 'info');
-        let completed = 0;
         const safeDate = state.currentDate.replace(/\//g, '-');
         const folderName = getMonthYearFolder();
+        let lastRes = null;
 
-        state.rows.forEach((row) => {
-          const filename = `Dichiarazione_${sanitizeFilename(row.targa)}_${sanitizeFilename(row.cliente)}_${safeDate}.docx`;
-          google.script.run
-            .withSuccessHandler((res) => {
-              completed++;
-              if (completed === state.rows.length) {
-                showAlert(`Generati tutti i ${completed} moduli in ${res.fullPath}`, 'success');
+        try {
+          for (const row of state.rows) {
+            const filename = `Dichiarazione_${sanitizeFilename(row.targa)}_${sanitizeFilename(row.cliente)}_${safeDate}.docx`;
+            lastRes = await callAppsScript('compileAndSaveGDocToDrive', {
+              templateId: state.templateId,
+              fileName: filename,
+              monthYearFolderName: folderName,
+              docPayload: {
+                cliente: row.cliente,
+                targa: row.targa,
+                data: state.currentDate
               }
-            })
-            .withFailureHandler((err) => {
-              showAlert('Errore generazione multipla: ' + err.message, 'error');
-            })
-            .compileAndSaveGDocToDrive(state.templateId, filename, folderName, {
-              cliente: row.cliente,
-              targa: row.targa,
-              data: state.currentDate
             });
-        });
+          }
+          if (lastRes) {
+            showAlert(`Generati tutti i ${state.rows.length} moduli in ${lastRes.fullPath}`, 'success');
+          }
+        } catch (err) {
+          showAlert('Errore generazione multipla: ' + err.message, 'error');
+        }
         return;
       }
 
@@ -757,21 +717,6 @@
       }
     });
 
-    function loadDemoData() {
-      state.spreadsheets = [{ id: 'demo', name: 'SEDUTE DICEMBRE 2026', folder: 'Sedute 2026' }];
-      el.fileSelect.innerHTML = '<option value="demo">SEDUTE DICEMBRE 2026 (Anteprima)</option>';
-      el.tabSelect.disabled = false;
-      el.tabSelect.innerHTML = '<option value="04/12/2026">04/12/2026</option>';
-      state.currentFileId = 'demo';
-      state.currentDate = '04/12/2026';
-      state.rows = [
-        { index: 1, num: '1', targa: 'EZ957VM', cliente: 'RAINBOW SERVICE' },
-        { index: 2, num: '2', targa: 'DA505SR', cliente: 'ANTONIO CALLOCCHIA' },
-        { index: 3, num: '3', targa: 'BAB76184', cliente: 'BETON SIRIO' }
-      ];
-      renderRows();
-    }
-
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -785,8 +730,7 @@
     el.searchInput.addEventListener('input', renderRows);
     el.refreshBtn.addEventListener('click', initApp);
 
-    // Controllo sessione all'avvio
-    if (sessionStorage.getItem(AUTH_SESSION_KEY) === 'true') {
+    if (sessionStorage.getItem(AUTH_SESSION_KEY)) {
       unlockApp();
     }
   </script>
