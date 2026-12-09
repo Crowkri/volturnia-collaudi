@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="googlebot" content="noindex, nofollow">
+  <title>Compilatore Moduli Sedute</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pizzip/3.1.6/pizzip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.47.1/docxtemplater.js"></script>
+
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    .spinner {
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- SCHERMATA DI AUTENTICAZIONE -->
+  <div id="authGate" class="fixed inset-0 z-50 bg-slate-900 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 sm:p-7 space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-2xl bg-blue-600/10 text-blue-600 flex items-center justify-center mx-auto mb-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold text-slate-900">Accesso Riservato</h1>
+        <p class="text-xs text-slate-500">Inserisci la password per accedere al Compilatore Dichiarazioni</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="passwordInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            Password
+          </label>
+          <div class="relative">
+            <input type="password" id="passwordInput" required autocomplete="current-password"
+              placeholder="Inserisci la password..."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 pr-10 text-sm font-medium text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none">
+            <button type="button" id="togglePwdBtn" title="Mostra/Nascondi password"
+              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="authError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          Password non corretta. Riprova.
+        </p>
+
+        <button type="submit" id="loginSubmitBtn"
+          class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+          Accedi alla Web App
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONTENUTO PRINCIPALE (Nascosto fino al login) -->
+  <div id="appWrapper" class="hidden pb-16">
+    <!-- Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg font-bold tracking-tight leading-tight">Compilatore Dichiarazioni</h1>
+          <p class="text-xs text-slate-400">Sedute Mensili &bull; Generazione automatica moduli</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span id="envBadge" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            Drive Collegato
+          </span>
+          <button type="button" id="logoutBtn"
+            class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Esci
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+
+      <!-- Avviso errore / stato -->
+      <div id="alertBox" class="hidden rounded-xl p-3.5 text-sm font-medium border"></div>
+
+      <!-- Step 1: Modello "DICHIARAZIONE chilometri" -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+              <h2 class="font-semibold text-slate-900">Modello "DICHIARAZIONE chilometri"</h2>
+            </div>
+            <p id="templateStatus" class="text-xs text-slate-500 mt-1 ml-8">
+              Ricerca "DICHIARAZIONE chilometri" su Google Drive in corso...
+            </p>
+          </div>
+
+          <div class="ml-8 sm:ml-0">
+            <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+              <span id="uploadBtnLabel">Carica / Aggiorna .docx</span>
+              <input type="file" id="docxInput" accept=".docx" class="hidden">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Selezione File Mensile e Data Seduta -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+            <h2 class="font-semibold text-slate-900">Seleziona Foglio Mensile e Data Seduta</h2>
+          </div>
+          <button id="refreshBtn" type="button" class="text-xs text-blue-600 hover:underline font-medium">
+            Aggiorna elenco
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="fileSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+              Foglio Google (SEDUTE MESE)
+            </label>
+            <select id="fileSelect" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-blue-500 focus:bg-white focus:outline-none">
+              <option value="">Caricamento fogli...</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="tabSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+              Data Seduta ({{DATA}})
+            </label>
+            <select id="tabSelect" disabled class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-blue-500 focus:bg-white focus:outline-none disabled:opacity-50">
+              <option value="">Seleziona prima un file...</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Elenco Veicoli della Seduta -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+            <div>
+              <h2 class="font-semibold text-slate-900">
+                Veicoli in Seduta <span id="rowCountBadge" class="ml-1.5 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">0</span>
+              </h2>
+              <p class="text-xs text-slate-500">Targa da C10:C35 &bull; Cliente da E10:G35 (modificabili al volo)</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="search" id="searchInput" placeholder="Cerca targa o cliente..."
+              class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none w-full sm:w-56">
+
+            <button id="downloadAllBtn" type="button" disabled
+              class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              <span id="batchBtnLabel">Scarica tutti (.zip)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vista Desktop (Tabella) -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-4 w-14">N.</th>
+                <th class="py-3 px-4 w-44">Targa ({{TARGA}})</th>
+                <th class="py-3 px-4">Cliente / Ditta ({{CLIENTE}})</th>
+                <th class="py-3 px-4 w-36">Data ({{DATA}})</th>
+                <th class="py-3 px-4 w-44 text-right">Azione</th>
+              </tr>
+            </thead>
+            <tbody id="desktopTableBody" class="divide-y divide-slate-100 text-sm">
+              <tr>
+                <td colspan="5" class="py-10 text-center text-slate-400">Seleziona una data seduta per visualizzare i veicoli.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Vista Mobile (Card) -->
+        <div id="mobileCardsContainer" class="md:hidden divide-y divide-slate-200">
+          <div class="p-8 text-center text-sm text-slate-400">
+            Seleziona una data seduta per visualizzare i veicoli.
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const isAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
+    const APP_PASSWORD = 'Volturni@Coll@udi2026';
+    const AUTH_SESSION_KEY = 'sedute_app_authenticated';
+
+    const authEl = {
+      gate: document.getElementById('authGate'),
+      wrapper: document.getElementById('appWrapper'),
+      form: document.getElementById('loginForm'),
+      input: document.getElementById('passwordInput'),
+      toggleBtn: document.getElementById('togglePwdBtn'),
+      error: document.getElementById('authError'),
+      submitBtn: document.getElementById('loginSubmitBtn'),
+      logoutBtn: document.getElementById('logoutBtn')
+    };
+
+    function unlockApp() {
+      sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+      authEl.gate.classList.add('hidden');
+      authEl.wrapper.classList.remove('hidden');
+      initApp();
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      authEl.input.value = '';
+      authEl.error.classList.add('hidden');
+      authEl.wrapper.classList.add('hidden');
+      authEl.gate.classList.remove('hidden');
+    }
+
+    authEl.toggleBtn.addEventListener('click', () => {
+      authEl.input.type = authEl.input.type === 'password' ? 'text' : 'password';
+    });
+
+    authEl.logoutBtn.addEventListener('click', lockApp);
+
+    authEl.form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = authEl.input.value;
+      authEl.error.classList.add('hidden');
+
+      if (isAppsScript) {
+        authEl.submitBtn.disabled = true;
+        authEl.submitBtn.textContent = 'Verifica in corso...';
+        google.script.run
+          .withSuccessHandler((isValid) => {
+            authEl.submitBtn.disabled = false;
+            authEl.submitBtn.textContent = 'Accedi alla Web App';
+            if (isValid) {
+              unlockApp();
+            } else {
+              authEl.error.classList.remove('hidden');
+              authEl.input.select();
+            }
+          })
+          .withFailureHandler(() => {
+            authEl.submitBtn.disabled = false;
+            authEl.submitBtn.textContent = 'Accedi alla Web App';
+            if (entered === APP_PASSWORD) unlockApp();
+            else authEl.error.classList.remove('hidden');
+          })
+          .verifyPassword(entered);
+      } else {
+        if (entered === APP_PASSWORD) {
+          unlockApp();
+        } else {
+          authEl.error.classList.remove('hidden');
+          authEl.input.select();
+        }
+      }
+    });
+
+    const state = {
+      templateType: null,
+      templateId: null,
+      templateBuffer: null,
+      templateName: null,
+      spreadsheets: [],
+      currentFileId: '',
+      currentDate: '',
+      rows: []
+    };
+
+    const el = {
+      alertBox: document.getElementById('alertBox'),
+      envBadge: document.getElementById('envBadge'),
+      templateStatus: document.getElementById('templateStatus'),
+      docxInput: document.getElementById('docxInput'),
+      fileSelect: document.getElementById('fileSelect'),
+      tabSelect: document.getElementById('tabSelect'),
+      searchInput: document.getElementById('searchInput'),
+      rowCountBadge: document.getElementById('rowCountBadge'),
+      downloadAllBtn: document.getElementById('downloadAllBtn'),
+      batchBtnLabel: document.getElementById('batchBtnLabel'),
+      desktopTableBody: document.getElementById('desktopTableBody'),
+      mobileCardsContainer: document.getElementById('mobileCardsContainer'),
+      refreshBtn: document.getElementById('refreshBtn')
+    };
+
+    function showAlert(msg, type = 'info') {
+      const styles = {
+        error: 'bg-red-50 text-red-800 border-red-200',
+        success: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        info: 'bg-blue-50 text-blue-800 border-blue-200'
+      };
+      el.alertBox.className = `rounded-xl p-3.5 text-sm font-medium border ${styles[type] || styles.info}`;
+      el.alertBox.textContent = msg;
+      el.alertBox.classList.remove('hidden');
+      if (type === 'success') {
+        setTimeout(() => el.alertBox.classList.add('hidden'), 4500);
+      }
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function arrayBufferToBase64(buffer) {
+      let binary = '';
+      const bytes = new Uint8Array(buffer);
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function setDocxTemplate(buffer, name, sourceLabel) {
+      state.templateType = 'docx';
+      state.templateId = null;
+      state.templateBuffer = buffer;
+      state.templateName = name;
+      el.templateStatus.innerHTML = `<span class="text-emerald-700 font-semibold">&#10003; Modello attivo (.docx):</span> ${escapeHtml(name)} <span class="text-slate-400">(${sourceLabel})</span>`;
+      el.batchBtnLabel.textContent = 'Scarica tutti (.zip)';
+      try {
+        localStorage.setItem('cached_docx_b64', arrayBufferToBase64(buffer));
+        localStorage.setItem('cached_docx_name', name);
+      } catch (e) {}
+      updateActionButtons();
+    }
+
+    function setGDocTemplate(id, name) {
+      state.templateType = 'gdoc';
+      state.templateId = id;
+      state.templateBuffer = null;
+      state.templateName = name;
+      el.templateStatus.innerHTML = `<span class="text-emerald-700 font-semibold">&#10003; Modello Google Doc attivo:</span> ${escapeHtml(name)} <span class="text-slate-400">(salvataggio su Drive)</span>`;
+      el.batchBtnLabel.textContent = 'Genera tutti su Drive';
+      updateActionButtons();
+    }
+
+    function loadCachedLocalTemplate() {
+      const b64 = localStorage.getItem('cached_docx_b64');
+      const name = localStorage.getItem('cached_docx_name');
+      if (b64 && name) {
+        setDocxTemplate(base64ToArrayBuffer(b64), name, 'memoria locale');
+        return true;
+      }
+      return false;
+    }
+
+    el.docxInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const buffer = await file.arrayBuffer();
+      setDocxTemplate(buffer, file.name, 'caricato ora');
+
+      if (isAppsScript) {
+        el.templateStatus.innerHTML += ' &bull; <span class="text-blue-600">Salvataggio su Drive...</span>';
+        const b64 = arrayBufferToBase64(buffer);
+        google.script.run
+          .withSuccessHandler(() => {
+            setDocxTemplate(buffer, file.name, 'DICHIARAZIONE chilometri.docx su Drive');
+            showAlert('Modello salvato su Google Drive come "DICHIARAZIONE chilometri.docx".', 'success');
+          })
+          .withFailureHandler((err) => {
+            showAlert('Modello caricato localmente, ma errore nel salvataggio su Drive: ' + err.message, 'error');
+          })
+          .saveTemplateToDrive(b64);
+      }
+    });
+
+    function initApp() {
+      if (!isAppsScript) {
+        loadCachedLocalTemplate();
+        el.envBadge.textContent = 'Modalità GitHub / Locale';
+        el.envBadge.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        if (!state.templateBuffer) {
+          el.templateStatus.textContent = 'Nessun modello caricato. Seleziona il tuo file .docx qui accanto.';
+        }
+        loadDemoData();
+        return;
+      }
+
+      el.fileSelect.innerHTML = '<option value="">Ricerca cartelle Drive in corso...</option>';
+      google.script.run
+        .withSuccessHandler((res) => {
+          const tpl = res.template;
+          if (tpl && tpl.found) {
+            if (tpl.type === 'gdoc') {
+              setGDocTemplate(tpl.id, tpl.name);
+            } else if (tpl.base64) {
+              setDocxTemplate(base64ToArrayBuffer(tpl.base64), tpl.name, 'Google Drive');
+            }
+          } else if (!loadCachedLocalTemplate()) {
+            el.templateStatus.innerHTML = '<span class="text-amber-600 font-semibold">Modello "DICHIARAZIONE chilometri" non trovato su Drive:</span> caricalo qui accanto.';
+          }
+
+          state.spreadsheets = res.spreadsheets || [];
+          renderFileSelect();
+        })
+        .withFailureHandler((err) => {
+          showAlert('Errore di connessione a Google Drive: ' + err.message, 'error');
+        })
+        .getInitialData();
+    }
+
+    function renderFileSelect() {
+      if (state.spreadsheets.length === 0) {
+        el.fileSelect.innerHTML = '<option value="">Nessun foglio "SEDUTE ..." trovato su Drive</option>';
+        return;
+      }
+
+      const currentMonthYear = new Date().toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }).toUpperCase();
+      let selectedId = state.spreadsheets[0].id;
+
+      el.fileSelect.innerHTML = state.spreadsheets.map(f => {
+        if (f.name.toUpperCase().includes(currentMonthYear)) {
+          selectedId = f.id;
+        }
+        return `<option value="${f.id}">${escapeHtml(f.name)} (${escapeHtml(f.folder)})</option>`;
+      }).join('');
+
+      el.fileSelect.value = selectedId;
+      onFileChange();
+    }
+
+    function onFileChange() {
+      const fileId = el.fileSelect.value;
+      state.currentFileId = fileId;
+      state.rows = [];
+      renderRows();
+
+      if (!fileId) {
+        el.tabSelect.disabled = true;
+        el.tabSelect.innerHTML = '<option value="">Seleziona prima un file...</option>';
+        return;
+      }
+
+      el.tabSelect.disabled = true;
+      el.tabSelect.innerHTML = '<option value="">Caricamento date seduta...</option>';
+
+      if (!isAppsScript) {
+        el.tabSelect.disabled = false;
+        el.tabSelect.innerHTML = '<option value="04/12/2026">04/12/2026</option>';
+        onTabChange();
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          const tabs = [...(res.dateTabs || []), ...(res.otherTabs || [])];
+          if (tabs.length === 0) {
+            el.tabSelect.innerHTML = '<option value="">Nessuna scheda trovata</option>';
+            return;
+          }
+
+          const todayStr = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+          let defaultTab = (res.dateTabs && res.dateTabs.length > 0) ? res.dateTabs[0] : tabs[0];
+          if (tabs.includes(todayStr)) defaultTab = todayStr;
+
+          let html = '';
+          if (res.dateTabs && res.dateTabs.length > 0) {
+            html += `<optgroup label="Date Sedute">` +
+              res.dateTabs.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
+              `</optgroup>`;
+          }
+          if (res.otherTabs && res.otherTabs.length > 0) {
+            html += `<optgroup label="Altre Schede">` +
+              res.otherTabs.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('') +
+              `</optgroup>`;
+          }
+
+          el.tabSelect.innerHTML = html;
+          el.tabSelect.disabled = false;
+          el.tabSelect.value = defaultTab;
+          onTabChange();
+        })
+        .withFailureHandler((err) => {
+          showAlert('Errore lettura schede: ' + err.message, 'error');
+        })
+        .getSheetTabs(fileId);
+    }
+
+    function onTabChange() {
+      const sheetName = el.tabSelect.value;
+      state.currentDate = sheetName;
+      if (!sheetName || !state.currentFileId) return;
+
+      el.desktopTableBody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-slate-400">Lettura dati seduta...</td></tr>';
+      el.mobileCardsContainer.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">Lettura dati seduta...</div>';
+
+      if (!isAppsScript) {
+        loadDemoData();
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler((rows) => {
+          state.rows = rows || [];
+          renderRows();
+        })
+        .withFailureHandler((err) => {
+          showAlert('Errore lettura righe: ' + err.message, 'error');
+        })
+        .getSessionRows(state.currentFileId, sheetName);
+    }
+
+    function renderRows() {
+      const query = el.searchInput.value.trim().toLowerCase();
+      const filtered = state.rows.filter(r =>
+        r.targa.toLowerCase().includes(query) ||
+        r.cliente.toLowerCase().includes(query)
+      );
+
+      el.rowCountBadge.textContent = filtered.length;
+      updateActionButtons();
+
+      const actionLabel = state.templateType === 'gdoc' ? 'Genera su Drive' : 'Scarica .docx';
+
+      if (filtered.length === 0) {
+        const emptyMsg = state.rows.length === 0
+          ? 'Nessun veicolo registrato in questa data (intervallo C10:C35 e E10:G35).'
+          : 'Nessun risultato trovato per la ricerca.';
+        el.desktopTableBody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">${emptyMsg}</td></tr>`;
+        el.mobileCardsContainer.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">${emptyMsg}</div>`;
+        return;
+      }
+
+      el.desktopTableBody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4 font-semibold text-slate-400">${escapeHtml(r.num)}</td>
+          <td class="py-3 px-4">
+            <input type="text" value="${escapeHtml(r.targa)}"
+              onchange="updateRowField(${r.index}, 'targa', this.value)"
+              class="w-full font-mono font-bold uppercase text-slate-900 bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 rounded-lg px-2.5 py-1.5 text-sm outline-none">
+          </td>
+          <td class="py-3 px-4">
+            <input type="text" value="${escapeHtml(r.cliente)}"
+              onchange="updateRowField(${r.index}, 'cliente', this.value)"
+              class="w-full font-medium text-slate-800 bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 rounded-lg px-2.5 py-1.5 text-sm outline-none">
+          </td>
+          <td class="py-3 px-4 text-slate-600 font-medium">${escapeHtml(state.currentDate)}</td>
+          <td class="py-3 px-4 text-right">
+            <button type="button" onclick="downloadSingleDoc(${r.index})"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              ${actionLabel}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      el.mobileCardsContainer.innerHTML = filtered.map(r => `
+        <div class="p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-400">#${escapeHtml(r.num)} &bull; ${escapeHtml(state.currentDate)}</span>
+            <button type="button" onclick="downloadSingleDoc(${r.index})"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 active:bg-blue-800 text-white shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              ${actionLabel}
+            </button>
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            <div>
+              <label class="text-[11px] font-semibold text-slate-400 uppercase">Targa</label>
+              <input type="text" value="${escapeHtml(r.targa)}"
+                onchange="updateRowField(${r.index}, 'targa', this.value)"
+                class="w-full font-mono font-bold uppercase text-slate-900 bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-400 uppercase">Cliente</label>
+              <input type="text" value="${escapeHtml(r.cliente)}"
+                onchange="updateRowField(${r.index}, 'cliente', this.value)"
+                class="w-full font-medium text-slate-800 bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateRowField(index, field, value) {
+      const row = state.rows.find(r => r.index === index);
+      if (row) {
+        row[field] = field === 'targa' ? value.trim().toUpperCase() : value.trim();
+      }
+    }
+
+    function updateActionButtons() {
+      const hasTemplate = Boolean(state.templateBuffer || state.templateId);
+      el.downloadAllBtn.disabled = !(hasTemplate && state.rows.length > 0);
+    }
+
+    function compileDocxArrayBuffer(row) {
+      if (!state.templateBuffer) {
+        throw new Error('Modello "DICHIARAZIONE chilometri" non disponibile.');
+      }
+      const zip = new PizZip(state.templateBuffer);
+      const doc = new window.docxtemplater(zip, {
+        paragraphLoop: true,
+        linebreaks: true,
+        delimiters: { start: '{{', end: '}}' },
+        nullGetter: () => ''
+      });
+
+      doc.render({
+        CLIENTE: row.cliente,
+        TARGA: row.targa,
+        DATA: state.currentDate
+      });
+
+      return doc.getZip().generate({
+        type: 'arraybuffer',
+        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      });
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function sanitizeFilename(str) {
+      return (str || 'MODULO').replace(/[^a-zA-Z0-9_\-\.]/g, '_').replace(/_+/g, '_');
+    }
+
+    function getMonthYearFolder() {
+      const parts = state.currentDate.split(/[\/\-\.]/);
+      if (parts.length === 3) {
+        return `${parts[1]}-${parts[2]}`;
+      }
+      return 'SENZA_DATA';
+    }
+
+    function downloadSingleDoc(index) {
+      const row = state.rows.find(r => r.index === index);
+      if (!row) return;
+
+      const safeDate = state.currentDate.replace(/\//g, '-');
+      const filename = `Dichiarazione_${sanitizeFilename(row.targa)}_${sanitizeFilename(row.cliente)}_${safeDate}.docx`;
+
+      if (state.templateType === 'gdoc' && state.templateId) {
+        showAlert(`Generazione di ${filename.replace(/\.docx$/i, '')} su Drive in corso...`, 'info');
+        google.script.run
+          .withSuccessHandler((res) => {
+            showAlert(`Creato su Drive in ${res.fullPath}: ${res.fileName}`, 'success');
+          })
+          .withFailureHandler((err) => {
+            showAlert('Errore generazione Google Doc: ' + err.message, 'error');
+          })
+          .compileAndSaveGDocToDrive(state.templateId, filename, getMonthYearFolder(), {
+            cliente: row.cliente,
+            targa: row.targa,
+            data: state.currentDate
+          });
+        return;
+      }
+
+      try {
+        const buf = compileDocxArrayBuffer(row);
+        const blob = new Blob([buf], {
+          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        });
+        triggerDownload(blob, filename);
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    }
+
+    el.downloadAllBtn.addEventListener('click', () => {
+      if (state.rows.length === 0) return;
+
+      if (state.templateType === 'gdoc' && state.templateId) {
+        showAlert(`Generazione di ${state.rows.length} documenti su Drive in corso...`, 'info');
+        let completed = 0;
+        const safeDate = state.currentDate.replace(/\//g, '-');
+        const folderName = getMonthYearFolder();
+
+        state.rows.forEach((row) => {
+          const filename = `Dichiarazione_${sanitizeFilename(row.targa)}_${sanitizeFilename(row.cliente)}_${safeDate}.docx`;
+          google.script.run
+            .withSuccessHandler((res) => {
+              completed++;
+              if (completed === state.rows.length) {
+                showAlert(`Generati tutti i ${completed} moduli in ${res.fullPath}`, 'success');
+              }
+            })
+            .withFailureHandler((err) => {
+              showAlert('Errore generazione multipla: ' + err.message, 'error');
+            })
+            .compileAndSaveGDocToDrive(state.templateId, filename, folderName, {
+              cliente: row.cliente,
+              targa: row.targa,
+              data: state.currentDate
+            });
+        });
+        return;
+      }
+
+      if (!state.templateBuffer) return;
+      try {
+        const batchZip = new PizZip();
+        const safeDate = state.currentDate.replace(/\//g, '-');
+
+        state.rows.forEach((row, idx) => {
+          const buf = compileDocxArrayBuffer(row);
+          const name = `${String(idx + 1).padStart(2, '0')}_${sanitizeFilename(row.targa)}_${sanitizeFilename(row.cliente)}.docx`;
+          batchZip.file(name, buf);
+        });
+
+        const zipBlob = batchZip.generate({ type: 'blob' });
+        triggerDownload(zipBlob, `Dichiarazioni_Seduta_${safeDate}.zip`);
+        showAlert(`Generati ${state.rows.length} moduli compilati in archivio ZIP.`, 'success');
+      } catch (err) {
+        showAlert('Errore generazione multipla: ' + err.message, 'error');
+      }
+    });
+
+    function loadDemoData() {
+      state.spreadsheets = [{ id: 'demo', name: 'SEDUTE DICEMBRE 2026', folder: 'Sedute 2026' }];
+      el.fileSelect.innerHTML = '<option value="demo">SEDUTE DICEMBRE 2026 (Anteprima)</option>';
+      el.tabSelect.disabled = false;
+      el.tabSelect.innerHTML = '<option value="04/12/2026">04/12/2026</option>';
+      state.currentFileId = 'demo';
+      state.currentDate = '04/12/2026';
+      state.rows = [
+        { index: 1, num: '1', targa: 'EZ957VM', cliente: 'RAINBOW SERVICE' },
+        { index: 2, num: '2', targa: 'DA505SR', cliente: 'ANTONIO CALLOCCHIA' },
+        { index: 3, num: '3', targa: 'BAB76184', cliente: 'BETON SIRIO' }
+      ];
+      renderRows();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    el.fileSelect.addEventListener('change', onFileChange);
+    el.tabSelect.addEventListener('change', onTabChange);
+    el.searchInput.addEventListener('input', renderRows);
+    el.refreshBtn.addEventListener('click', initApp);
+
+    // Controllo sessione all'avvio
+    if (sessionStorage.getItem(AUTH_SESSION_KEY) === 'true') {
+      unlockApp();
+    }
+  </script>
+</body>
+</html>
