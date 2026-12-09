@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
   <meta name="googlebot" content="noindex, nofollow">
-  <title>Compilatore Moduli Sedute</title>
+  <title>Portale Gestione Sedute</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pizzip/3.1.6/pizzip.min.js"></script>
@@ -27,7 +27,7 @@
           </svg>
         </div>
         <h1 class="text-xl font-bold text-slate-900">Accesso Riservato</h1>
-        <p class="text-xs text-slate-500">Inserisci la password per accedere al Compilatore Dichiarazioni</p>
+        <p class="text-xs text-slate-500">Inserisci la password per accedere agli strumenti operativi</p>
       </div>
 
       <form id="loginForm" class="space-y-4">
@@ -61,16 +61,115 @@
     </div>
   </div>
 
-  <!-- CONTENUTO PRINCIPALE -->
-  <div id="appWrapper" class="hidden pb-16">
-    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+  <!-- SCHERMATA INIZIALE DI SELEZIONE FUNZIONE (HUB) -->
+  <div id="homeHub" class="hidden min-h-screen flex flex-col">
+    <header class="bg-slate-900 text-white shadow-md">
       <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
         <div>
-          <h1 class="text-lg font-bold tracking-tight leading-tight">Compilatore Dichiarazioni</h1>
-          <p class="text-xs text-slate-400">Sedute Mensili &bull; Generazione automatica moduli</p>
+          <h1 class="text-lg font-bold tracking-tight leading-tight">Portale Operativo Sedute</h1>
+          <p class="text-xs text-slate-400">Seleziona l'attività da eseguire</p>
         </div>
         <div class="flex items-center gap-2.5">
-          <span id="envBadge" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+          <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            Drive Collegato
+          </span>
+          <button type="button" id="hubLogoutBtn"
+            class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Esci
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 sm:py-12">
+      <div class="mb-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Cosa vuoi fare oggi?</h2>
+        <p class="text-sm text-slate-500 mt-1">Scegli una delle funzioni disponibili qui sotto per iniziare.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Funzione 1: Compilatore Dichiarazioni -->
+        <button type="button" onclick="openFeature('compiler')"
+          class="group text-left bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-blue-500 hover:shadow-md transition flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-12 h-12 rounded-2xl bg-blue-600/10 text-blue-600 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                Attivo
+              </span>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition">
+                Compilatore Dichiarazioni Km
+              </h3>
+              <p class="text-sm text-slate-500 mt-1 leading-relaxed">
+                Genera i moduli "Dichiarazione chilometri" a partire dai fogli delle sedute mensili, singolarmente o in un unico documento riepilogativo su Drive.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center text-sm font-semibold text-blue-600 group-hover:translate-x-1 transition-transform">
+            <span>Apri strumento</span>
+            <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Segnaposto per implementazioni future -->
+        <div class="bg-slate-50/80 rounded-2xl p-6 border border-dashed border-slate-300 flex flex-col justify-between gap-5 opacity-75">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-12 h-12 rounded-2xl bg-slate-200/80 text-slate-500 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-200 text-slate-600">
+                Prossimamente
+              </span>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-700">
+                Nuove Funzioni
+              </h3>
+              <p class="text-sm text-slate-500 mt-1 leading-relaxed">
+                Spazio predisposto per l'aggiunta di nuovi moduli e automatismi legati alla gestione delle sedute.
+              </p>
+            </div>
+          </div>
+
+          <div class="text-xs font-medium text-slate-400">
+            In fase di pianificazione
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- VISTA FUNZIONE 1: COMPILATORE DICHIARAZIONI -->
+  <div id="compilerView" class="hidden pb-16">
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="backToHub()" title="Torna alla selezione funzioni"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            <span class="hidden sm:inline">Menu</span>
+          </button>
+          <div>
+            <h1 class="text-lg font-bold tracking-tight leading-tight">Compilatore Dichiarazioni</h1>
+            <p class="text-xs text-slate-400">Sedute Mensili &bull; Generazione automatica moduli</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span id="envBadge" class="hidden sm:inline-block text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
             Drive Collegato
           </span>
           <button type="button" id="logoutBtn"
@@ -221,27 +320,49 @@
 
     const authEl = {
       gate: document.getElementById('authGate'),
-      wrapper: document.getElementById('appWrapper'),
+      hub: document.getElementById('homeHub'),
+      compiler: document.getElementById('compilerView'),
       form: document.getElementById('loginForm'),
       input: document.getElementById('passwordInput'),
       toggleBtn: document.getElementById('togglePwdBtn'),
       error: document.getElementById('authError'),
       submitBtn: document.getElementById('loginSubmitBtn'),
-      logoutBtn: document.getElementById('logoutBtn')
+      logoutBtn: document.getElementById('logoutBtn'),
+      hubLogoutBtn: document.getElementById('hubLogoutBtn')
     };
+
+    let compilerInitialized = false;
 
     function unlockApp(pwd) {
       if (pwd) sessionStorage.setItem(AUTH_SESSION_KEY, pwd);
       authEl.gate.classList.add('hidden');
-      authEl.wrapper.classList.remove('hidden');
-      initApp();
+      authEl.compiler.classList.add('hidden');
+      authEl.hub.classList.remove('hidden');
+    }
+
+    function openFeature(featureName) {
+      authEl.hub.classList.add('hidden');
+      if (featureName === 'compiler') {
+        authEl.compiler.classList.remove('hidden');
+        if (!compilerInitialized) {
+          compilerInitialized = true;
+          initApp();
+        }
+      }
+    }
+
+    function backToHub() {
+      authEl.compiler.classList.add('hidden');
+      authEl.hub.classList.remove('hidden');
     }
 
     function lockApp() {
       sessionStorage.removeItem(AUTH_SESSION_KEY);
+      compilerInitialized = false;
       authEl.input.value = '';
       authEl.error.classList.add('hidden');
-      authEl.wrapper.classList.add('hidden');
+      authEl.compiler.classList.add('hidden');
+      authEl.hub.classList.add('hidden');
       authEl.gate.classList.remove('hidden');
     }
 
@@ -250,6 +371,7 @@
     });
 
     authEl.logoutBtn.addEventListener('click', lockApp);
+    authEl.hubLogoutBtn.addEventListener('click', lockApp);
 
     authEl.form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -298,16 +420,18 @@
       refreshBtn: document.getElementById('refreshBtn')
     };
 
-    function showAlert(msg, type = 'info') {
+    function showAlert(msg, type = 'info', linkUrl = null, linkLabel = 'Apri file su Drive') {
       const styles = {
         error: 'bg-red-50 text-red-800 border-red-200',
         success: 'bg-emerald-50 text-emerald-800 border-emerald-200',
         info: 'bg-blue-50 text-blue-800 border-blue-200'
       };
-      el.alertBox.className = `rounded-xl p-3.5 text-sm font-medium border ${styles[type] || styles.info}`;
-      el.alertBox.textContent = msg;
+      el.alertBox.className = `rounded-xl p-3.5 text-sm font-medium border flex flex-wrap items-center justify-between gap-2 ${styles[type] || styles.info}`;
+      el.alertBox.innerHTML = `<span>${escapeHtml(msg)}</span>` + (linkUrl
+        ? `<a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold hover:opacity-80">${escapeHtml(linkLabel)} &rarr;</a>`
+        : '');
       el.alertBox.classList.remove('hidden');
-      if (type === 'success') {
+      if (type === 'success' && !linkUrl) {
         setTimeout(() => el.alertBox.classList.add('hidden'), 4500);
       }
     }
@@ -351,7 +475,7 @@
       state.templateBuffer = null;
       state.templateName = name;
       el.templateStatus.innerHTML = `<span class="text-emerald-700 font-semibold">&#10003; Modello Google Doc attivo:</span> ${escapeHtml(name)} <span class="text-slate-400">(salvataggio su Drive)</span>`;
-      el.batchBtnLabel.textContent = 'Genera tutti su Drive';
+      el.batchBtnLabel.textContent = 'Genera file unico su Drive';
       updateActionButtons();
     }
 
@@ -648,7 +772,7 @@
               data: state.currentDate
             }
           });
-          showAlert(`Creato su Drive in ${res.fullPath}: ${res.fileName}`, 'success');
+          showAlert(`Creato su Drive in ${res.fullPath}: ${res.fileName}`, 'success', res.fileUrl, 'Apri documento');
         } catch (err) {
           showAlert('Errore generazione Google Doc: ' + err.message, 'error');
         }
@@ -670,30 +794,36 @@
       if (state.rows.length === 0) return;
 
       if (state.templateType === 'gdoc' && state.templateId) {
-        showAlert(`Generazione di ${state.rows.length} documenti su Drive in corso...`, 'info');
+        el.downloadAllBtn.disabled = true;
+        showAlert(`Creazione file unico con ${state.rows.length} moduli su Drive in corso...`, 'info');
         const safeDate = state.currentDate.replace(/\//g, '-');
         const folderName = getMonthYearFolder();
-        let lastRes = null;
+        const batchFileName = `Dichiarazioni_Seduta_${safeDate}`;
 
         try {
-          for (const row of state.rows) {
-            const filename = `Dichiarazione_${sanitizeFilename(row.targa)}_${sanitizeFilename(row.cliente)}_${safeDate}.docx`;
-            lastRes = await callAppsScript('compileAndSaveGDocToDrive', {
-              templateId: state.templateId,
-              fileName: filename,
-              monthYearFolderName: folderName,
-              docPayload: {
-                cliente: row.cliente,
-                targa: row.targa,
-                data: state.currentDate
-              }
-            });
-          }
-          if (lastRes) {
-            showAlert(`Generati tutti i ${state.rows.length} moduli in ${lastRes.fullPath}`, 'success');
-          }
+          const rowsPayload = state.rows.map(row => ({
+            cliente: row.cliente,
+            targa: row.targa,
+            data: state.currentDate
+          }));
+
+          const res = await callAppsScript('compileAndSaveBatchGDocToDrive', {
+            templateId: state.templateId,
+            fileName: batchFileName,
+            monthYearFolderName: folderName,
+            rowsPayload: rowsPayload
+          });
+
+          showAlert(
+            `Creato file unico "${res.fileName}" (${res.count} moduli) in ${res.fullPath}`,
+            'success',
+            res.fileUrl,
+            'Apri file unico'
+          );
         } catch (err) {
-          showAlert('Errore generazione multipla: ' + err.message, 'error');
+          showAlert('Errore generazione file unico su Drive: ' + err.message, 'error');
+        } finally {
+          updateActionButtons();
         }
         return;
       }
