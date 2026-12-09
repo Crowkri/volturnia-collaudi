@@ -306,11 +306,19 @@
         throw new Error('URL di Google Apps Script non configurato nel file index.html.');
       }
       const password = customPassword !== null ? customPassword : sessionStorage.getItem(AUTH_SESSION_KEY);
-      const response = await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ password, action, payload })
-      });
+      let response;
+      try {
+        response = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ password, action, payload })
+        });
+      } catch (networkErr) {
+        throw new Error(
+          'Connessione bloccata dal server Google (Failed to fetch). Verifica su Apps Script che il deployment sia attivo, impostato su "Chi può accedere: Chiunque" e che l\'URL /exec in index.html sia aggiornato.'
+        );
+      }
       const json = await response.json();
       if (!json.ok) {
         throw new Error(json.error || 'Errore nella risposta del server Google.');
