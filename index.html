@@ -143,7 +143,7 @@
                 Centro Stampa Etichette
               </h3>
               <p class="text-sm text-slate-500 mt-1 leading-relaxed">
-                Invia in stampa da qualsiasi dispositivo (smartphone, tablet o PC) etichette rapide o file PDF direttamente sulla stampante ZDesigner ZD220.
+                Invia in stampa da qualsiasi dispositivo (smartphone, tablet o PC) file PDF direttamente sulla stampante ZDesigner ZD220 e consulta lo storico stampe.
               </p>
             </div>
           </div>
@@ -284,7 +284,7 @@
                 <th class="py-3 px-4 w-44">Targa ({{TARGA}})</th>
                 <th class="py-3 px-4">Cliente / Ditta ({{CLIENTE}})</th>
                 <th class="py-3 px-4 w-36">Data ({{DATA}})</th>
-                <th class="py-3 px-4 w-64 text-right">Azioni</th>
+                <th class="py-3 px-4 w-44 text-right">Azione</th>
               </tr>
             </thead>
             <tbody id="desktopTableBody" class="divide-y divide-slate-100 text-sm">
@@ -349,179 +349,78 @@
               </span>
             </div>
             <p id="printerHeartbeatInfo" class="text-xs text-slate-500 mt-1">
-              I file inviati da qualsiasi dispositivo vengono accodati su Drive e stampati automaticamente dal PC collegato alla stampante.
+              I file inviati da qualsiasi dispositivo vengono accodati e stampati automaticamente dal PC collegato alla stampante.
             </p>
           </div>
         </div>
       </section>
 
-      <!-- Schede Modalità di Stampa -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="border-b border-slate-200 bg-slate-50/80 px-4 pt-3 flex flex-wrap gap-2">
-          <button type="button" id="tabBtnUpload" onclick="switchPrintTab('upload')"
-            class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 bg-white">
-            Carica PDF da Dispositivo
-          </button>
-          <button type="button" id="tabBtnLabel" onclick="switchPrintTab('label')"
-            class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800">
-            Crea Etichetta Rapida
-          </button>
-          <button type="button" id="tabBtnDrive" onclick="switchPrintTab('drive')"
-            class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800">
-            Scegli PDF da Google Drive
-          </button>
+      <!-- Carica PDF da Dispositivo -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+        <div>
+          <h2 class="font-semibold text-slate-900 text-base">Carica PDF da Dispositivo</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Seleziona uno o più file PDF da inviare in stampa sulla ZDesigner ZD220.</p>
         </div>
 
-        <!-- TAB 1: CARICA PDF DA DISPOSITIVO -->
-        <div id="printPanelUpload" class="p-4 sm:p-6 space-y-4">
-          <label id="uploadDropZone"
-            class="cursor-pointer flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/30 p-6 text-center transition">
-            <div class="w-11 h-11 rounded-full bg-indigo-600/10 text-indigo-600 flex items-center justify-center mb-2">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-              </svg>
-            </div>
-            <p class="text-sm font-semibold text-slate-800">Tocca per selezionare uno o più PDF oppure trascinali qui</p>
-            <p class="text-xs text-slate-500 mt-1">Ideale per etichette in formato PDF salvate su telefono, tablet o PC (max 25 MB per file)</p>
-            <input type="file" id="pdfPrintInput" accept="application/pdf,.pdf" multiple class="hidden">
-          </label>
-
-          <div id="selectedFilesPreview" class="hidden space-y-2"></div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-            <div>
-              <label for="uploadCopies" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                Numero Copie
-              </label>
-              <input type="number" id="uploadCopies" min="1" max="20" value="1"
-                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-900">
-            </div>
-            <div>
-              <label for="uploadOrientation" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                Orientamento
-              </label>
-              <select id="uploadOrientation"
-                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800">
-                <option value="landscape" selected>Orizzontale (Etichette Zebra)</option>
-                <option value="portrait">Verticale</option>
-              </select>
-            </div>
-            <div>
-              <label for="uploadNote" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                Note (Opzionale)
-              </label>
-              <input type="text" id="uploadNote" placeholder="Es. Seduta mattina..."
-                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800">
-            </div>
+        <label id="uploadDropZone"
+          class="cursor-pointer flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/30 p-6 text-center transition">
+          <div class="w-11 h-11 rounded-full bg-indigo-600/10 text-indigo-600 flex items-center justify-center mb-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
           </div>
+          <p class="text-sm font-semibold text-slate-800">Tocca per selezionare uno o più PDF oppure trascinali qui</p>
+          <p class="text-xs text-slate-500 mt-1">Ideale per etichette in formato PDF salvate su telefono, tablet o PC (max 25 MB per file)</p>
+          <input type="file" id="pdfPrintInput" accept="application/pdf,.pdf" multiple class="hidden">
+        </label>
 
-          <div class="flex justify-end pt-2">
-            <button type="button" id="submitUploadPrintBtn" disabled
-              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white shadow-sm transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-              </svg>
-              <span>Invia alla Stampante</span>
-            </button>
-          </div>
-        </div>
+        <div id="selectedFilesPreview" class="hidden space-y-2"></div>
 
-        <!-- TAB 2: CREA ETICHETTA RAPIDA -->
-        <div id="printPanelLabel" class="hidden p-4 sm:p-6">
-          <form id="quickLabelForm" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="labelTarga" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                  Targa Veicolo *
-                </label>
-                <input type="text" id="labelTarga" required maxlength="12" placeholder="ES. AB123CD"
-                  class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono font-bold uppercase text-base text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none">
-              </div>
-              <div>
-                <label for="labelCliente" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                  Cliente / Ditta *
-                </label>
-                <input type="text" id="labelCliente" required placeholder="Nome cliente o ragione sociale"
-                  class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none">
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div>
-                <label for="labelData" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                  Data Seduta
-                </label>
-                <input type="text" id="labelData" placeholder="GG/MM/AAAA"
-                  class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800">
-              </div>
-              <div>
-                <label for="labelExtra" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                  Riferimento Aggiuntivo
-                </label>
-                <input type="text" id="labelExtra" placeholder="Es. Collaudo / ATP / Cisterna"
-                  class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800">
-              </div>
-              <div>
-                <label for="labelCopies" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                  Copie
-                </label>
-                <input type="number" id="labelCopies" min="1" max="20" value="1"
-                  class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-900">
-              </div>
-            </div>
-
-            <div class="flex justify-end pt-2">
-              <button type="submit" id="submitQuickLabelBtn"
-                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                </svg>
-                <span>Genera e Stampa Etichetta</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- TAB 3: SCEGLI PDF DA GOOGLE DRIVE -->
-        <div id="printPanelDrive" class="hidden p-4 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row gap-2.5 justify-between">
-            <input type="search" id="drivePdfSearch" placeholder="Cerca PDF su Google Drive..."
-              class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none flex-1">
-            <div class="flex items-center gap-2">
-              <select id="drivePdfCopies" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold">
-                <option value="1">1 copia</option>
-                <option value="2">2 copie</option>
-                <option value="3">3 copie</option>
-                <option value="4">4 copie</option>
-              </select>
-              <select id="drivePdfOrientation" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold">
-                <option value="landscape" selected>Orizzontale</option>
-                <option value="portrait">Verticale</option>
-              </select>
-              <button type="button" id="reloadDrivePdfsBtn"
-                class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">
-                Aggiorna
-              </button>
-            </div>
-          </div>
-
-          <div id="drivePdfListContainer" class="divide-y divide-slate-100 border border-slate-200 rounded-xl max-h-72 overflow-y-auto">
-            <div class="p-6 text-center text-xs text-slate-400">
-              Apri questa scheda per caricare i PDF da Google Drive...
-            </div>
-          </div>
+        <div class="flex justify-end pt-1">
+          <button type="button" id="submitUploadPrintBtn" disabled
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            <span id="submitUploadBtnLabel">Invia alla Stampante</span>
+          </button>
         </div>
       </section>
 
       <!-- Coda di Stampa & Storico Recente -->
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="font-semibold text-slate-900">
               Coda di Stampa &amp; Storico Recente
               <span id="pendingQueueCount" class="ml-1.5 text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0 in coda</span>
             </h2>
-            <p class="text-xs text-slate-500">Aggiornamento automatico ogni 6 secondi</p>
+            <p class="text-xs text-slate-500">Include le stampe inviate da dispositivi remoti e da chiavetta USB &bull; Aggiornamento ogni 6 secondi</p>
+          </div>
+
+          <button type="button" id="clearLogsBtn" disabled
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-50 hover:bg-red-100 disabled:bg-slate-100 text-red-700 disabled:text-slate-400 border border-red-200 disabled:border-slate-200 transition shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+            <span>Elimina log</span>
+          </button>
+        </div>
+
+        <!-- Barra di conferma eliminazione log (senza uso di confirm() nativo) -->
+        <div id="clearLogsConfirmBar" class="hidden px-4 sm:px-5 py-3 bg-red-50 border-b border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-xs font-medium text-red-800">
+            Confermi l'eliminazione definitiva di tutti i log salvati (stampati ed errori)? I file ancora in coda resteranno intatti.
+          </p>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="cancelClearLogsBtn"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+              Annulla
+            </button>
+            <button type="button" id="confirmClearLogsBtn"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition">
+              Sì, elimina log
+            </button>
           </div>
         </div>
 
@@ -583,7 +482,7 @@
     let printerInitialized = false;
     let printPollingTimer = null;
     let selectedUploadFiles = [];
-    let cachedDrivePdfs = [];
+    let isSubmittingUpload = false;
 
     function detectDeviceLabel() {
       const ua = navigator.userAgent || '';
@@ -938,22 +837,13 @@
           </td>
           <td class="py-3 px-4 text-slate-600 font-medium">${escapeHtml(state.currentDate)}</td>
           <td class="py-3 px-4 text-right">
-            <div class="inline-flex items-center justify-end gap-1.5">
-              <button type="button" onclick="printRowLabel(${r.index})" title="Stampa etichetta ZDesigner"
-                class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                </svg>
-                Etichetta
-              </button>
-              <button type="button" onclick="downloadSingleDoc(${r.index})"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                ${actionLabel}
-              </button>
-            </div>
+            <button type="button" onclick="downloadSingleDoc(${r.index})"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              ${actionLabel}
+            </button>
           </td>
         </tr>
       `).join('');
@@ -962,22 +852,13 @@
         <div class="p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-slate-400">#${escapeHtml(r.num)} &bull; ${escapeHtml(state.currentDate)}</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="printRowLabel(${r.index})"
-                class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-indigo-50 active:bg-indigo-100 text-indigo-700 border border-indigo-200">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                </svg>
-                Etichetta
-              </button>
-              <button type="button" onclick="downloadSingleDoc(${r.index})"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 active:bg-blue-800 text-white shadow-sm">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                ${actionLabel}
-              </button>
-            </div>
+            <button type="button" onclick="downloadSingleDoc(${r.index})"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 active:bg-blue-800 text-white shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              ${actionLabel}
+            </button>
           </div>
           <div class="grid grid-cols-1 gap-2">
             <div>
@@ -1164,28 +1045,6 @@
     el.searchInput.addEventListener('input', renderRows);
     el.refreshBtn.addEventListener('click', initApp);
 
-    async function printRowLabel(index) {
-      const row = state.rows.find(r => r.index === index);
-      if (!row) return;
-      if (!row.targa && !row.cliente) {
-        showAlert('Inserisci almeno la targa o il cliente prima di stampare l\'etichetta.', 'error');
-        return;
-      }
-      showAlert(`Invio etichetta ${row.targa || ''} alla stampante ZDesigner...`, 'info');
-      try {
-        await callAppsScript('createQuickLabelAndEnqueue', {
-          targa: row.targa || 'VEICOLO',
-          cliente: row.cliente || 'Cliente',
-          data: state.currentDate,
-          copies: 1,
-          sourceDevice: detectDeviceLabel()
-        });
-        showAlert(`Etichetta per ${row.targa} inviata in coda di stampa (ZDesigner ZD220).`, 'success');
-      } catch (err) {
-        showAlert('Errore invio etichetta in stampa: ' + err.message, 'error');
-      }
-    }
-
     // =====================================================================
     // FUNZIONE 2: CENTRO STAMPA ETICHETTE REMOTA
     // =====================================================================
@@ -1194,34 +1053,17 @@
       onlineBadge: document.getElementById('printerOnlineBadge'),
       heartbeatInfo: document.getElementById('printerHeartbeatInfo'),
       hubPill: document.getElementById('hubPrinterPill'),
-      hubCardBadge: document.getElementById('hubCardPrinterBadge'),
       refreshBtn: document.getElementById('refreshPrintQueueBtn'),
-      tabBtnUpload: document.getElementById('tabBtnUpload'),
-      tabBtnLabel: document.getElementById('tabBtnLabel'),
-      tabBtnDrive: document.getElementById('tabBtnDrive'),
-      panelUpload: document.getElementById('printPanelUpload'),
-      panelLabel: document.getElementById('printPanelLabel'),
-      panelDrive: document.getElementById('printPanelDrive'),
       dropZone: document.getElementById('uploadDropZone'),
       fileInput: document.getElementById('pdfPrintInput'),
       filesPreview: document.getElementById('selectedFilesPreview'),
-      uploadCopies: document.getElementById('uploadCopies'),
-      uploadOrientation: document.getElementById('uploadOrientation'),
-      uploadNote: document.getElementById('uploadNote'),
       submitUploadBtn: document.getElementById('submitUploadPrintBtn'),
-      quickLabelForm: document.getElementById('quickLabelForm'),
-      labelTarga: document.getElementById('labelTarga'),
-      labelCliente: document.getElementById('labelCliente'),
-      labelData: document.getElementById('labelData'),
-      labelExtra: document.getElementById('labelExtra'),
-      labelCopies: document.getElementById('labelCopies'),
-      submitLabelBtn: document.getElementById('submitQuickLabelBtn'),
-      driveSearch: document.getElementById('drivePdfSearch'),
-      driveCopies: document.getElementById('drivePdfCopies'),
-      driveOrientation: document.getElementById('drivePdfOrientation'),
-      reloadDriveBtn: document.getElementById('reloadDrivePdfsBtn'),
-      driveListContainer: document.getElementById('drivePdfListContainer'),
+      submitUploadBtnLabel: document.getElementById('submitUploadBtnLabel'),
       pendingCount: document.getElementById('pendingQueueCount'),
+      clearLogsBtn: document.getElementById('clearLogsBtn'),
+      clearLogsConfirmBar: document.getElementById('clearLogsConfirmBar'),
+      cancelClearLogsBtn: document.getElementById('cancelClearLogsBtn'),
+      confirmClearLogsBtn: document.getElementById('confirmClearLogsBtn'),
       queueList: document.getElementById('printQueueList')
     };
 
@@ -1239,27 +1081,7 @@
       }
     }
 
-    function switchPrintTab(tabName) {
-      const tabs = [
-        { key: 'upload', btn: printEl.tabBtnUpload, panel: printEl.panelUpload },
-        { key: 'label', btn: printEl.tabBtnLabel, panel: printEl.panelLabel },
-        { key: 'drive', btn: printEl.tabBtnDrive, panel: printEl.panelDrive }
-      ];
-      tabs.forEach(t => {
-        const active = t.key === tabName;
-        t.panel.classList.toggle('hidden', !active);
-        t.btn.className = active
-          ? 'px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 bg-white'
-          : 'px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800';
-      });
-      if (tabName === 'drive' && cachedDrivePdfs.length === 0) {
-        loadDrivePdfsList();
-      }
-    }
-
     function initPrinterView() {
-      const todayStr = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      printEl.labelData.value = todayStr;
       refreshPrintQueue();
     }
 
@@ -1330,8 +1152,14 @@
     }
 
     function renderPrintQueueList(jobs) {
-      const pending = jobs.filter(j => j.status === 'pending');
+      const pending = jobs.filter(j => j.status === 'pending' || j.status === 'processing');
+      const completedLogs = jobs.filter(j => j.status === 'printed' || j.status === 'error');
       printEl.pendingCount.textContent = `${pending.length} in coda`;
+      printEl.clearLogsBtn.disabled = completedLogs.length === 0;
+
+      if (completedLogs.length === 0) {
+        printEl.clearLogsConfirmBar.classList.add('hidden');
+      }
 
       if (jobs.length === 0) {
         printEl.queueList.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">Nessun documento in coda o nello storico recente.</div>';
@@ -1339,19 +1167,34 @@
       }
 
       printEl.queueList.innerHTML = jobs.map(job => {
+        const isUsb = job.sourceType === 'usb' || String(job.jobId || '').startsWith('USB_');
         let badge = '';
-        let actionBtn = '';
+        let actionBtns = '';
 
-        if (job.status === 'pending') {
+        if (job.status === 'processing') {
+          badge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">In stampa...</span>';
+        } else if (job.status === 'pending') {
           badge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">In attesa</span>';
-          actionBtn = `<button type="button" onclick="cancelQueuedJob('${escapeHtml(job.jobId)}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition">Annulla</button>`;
+          actionBtns = `<button type="button" onclick="cancelQueuedJob('${escapeHtml(job.jobId)}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition">Annulla</button>`;
         } else if (job.status === 'printed') {
           badge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Stampato</span>';
-          actionBtn = `<button type="button" onclick="reprintQueuedJob('${escapeHtml(job.jobId)}', 'printed')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">Ristampa</button>`;
+          if (job.pdfFileId) {
+            actionBtns += `<button type="button" onclick="reprintQueuedJob('${escapeHtml(job.jobId)}', 'printed')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">Ristampa</button>`;
+          }
+          actionBtns += `<button type="button" onclick="deleteSingleLog('${escapeHtml(job.jobId)}', 'printed')" title="Elimina questo log" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">Elimina</button>`;
         } else {
           badge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-800">Errore</span>';
-          actionBtn = `<button type="button" onclick="reprintQueuedJob('${escapeHtml(job.jobId)}', 'error')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">Riprova</button>`;
+          if (job.pdfFileId) {
+            actionBtns += `<button type="button" onclick="reprintQueuedJob('${escapeHtml(job.jobId)}', 'error')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">Riprova</button>`;
+          }
+          actionBtns += `<button type="button" onclick="deleteSingleLog('${escapeHtml(job.jobId)}', 'error')" title="Elimina questo log" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">Elimina</button>`;
         }
+
+        const sourceBadge = isUsb
+          ? '<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Chiavetta USB</span>'
+          : '';
+
+        const actionVerb = isUsb ? 'Stampato da' : 'Inviato da';
 
         const errLine = job.errorMessage
           ? `<p class="text-xs text-red-600 mt-1">${escapeHtml(job.errorMessage)}</p>`
@@ -1362,18 +1205,17 @@
             <div class="space-y-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 ${badge}
+                ${sourceBadge}
                 <span class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(job.fileName)}</span>
-                <span class="text-xs text-slate-500">&bull; ${job.copies || 1} cop. &bull; ${job.orientation === 'portrait' ? 'Verticale' : 'Orizzontale'}</span>
               </div>
               <p class="text-xs text-slate-500">
-                Inviato da <span class="font-medium text-slate-700">${escapeHtml(job.sourceDevice || 'Web App')}</span> il ${escapeHtml(job.createdAtText || '')}
-                ${job.note ? ' &bull; ' + escapeHtml(job.note) : ''}
+                ${actionVerb} <span class="font-medium text-slate-700">${escapeHtml(job.sourceDevice || 'Web App')}</span> il ${escapeHtml(job.createdAtText || '')}
               </p>
               ${errLine}
             </div>
             <div class="flex items-center gap-2 shrink-0">
               ${job.fileUrl ? `<a href="${escapeHtml(job.fileUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition">Apri PDF</a>` : ''}
-              ${actionBtn}
+              ${actionBtns}
             </div>
           </div>
         `;
@@ -1400,7 +1242,41 @@
       }
     }
 
-    // --- Tab 1: Caricamento PDF dal Dispositivo ---
+    async function deleteSingleLog(jobId, fromStatus) {
+      try {
+        await callAppsScript('deletePrintLog', { jobId, fromStatus });
+        showPrintAlert('Log eliminato.', 'success');
+        refreshPrintQueue();
+      } catch (err) {
+        showPrintAlert('Errore eliminazione log: ' + err.message, 'error');
+      }
+    }
+
+    printEl.clearLogsBtn.addEventListener('click', () => {
+      printEl.clearLogsConfirmBar.classList.remove('hidden');
+    });
+
+    printEl.cancelClearLogsBtn.addEventListener('click', () => {
+      printEl.clearLogsConfirmBar.classList.add('hidden');
+    });
+
+    printEl.confirmClearLogsBtn.addEventListener('click', async () => {
+      printEl.confirmClearLogsBtn.disabled = true;
+      printEl.confirmClearLogsBtn.textContent = 'Eliminazione...';
+      try {
+        await callAppsScript('clearPrintLogs');
+        printEl.clearLogsConfirmBar.classList.add('hidden');
+        showPrintAlert('Tutti i log salvati sono stati eliminati.', 'success');
+        refreshPrintQueue();
+      } catch (err) {
+        showPrintAlert('Errore durante l\'eliminazione dei log: ' + err.message, 'error');
+      } finally {
+        printEl.confirmClearLogsBtn.disabled = false;
+        printEl.confirmClearLogsBtn.textContent = 'Sì, elimina log';
+      }
+    });
+
+    // --- Caricamento PDF dal Dispositivo ---
     function handleSelectedUploadFiles(fileList) {
       const pdfs = Array.from(fileList || []).filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
       if (pdfs.length === 0) {
@@ -1446,14 +1322,15 @@
     });
 
     printEl.submitUploadBtn.addEventListener('click', async () => {
-      if (selectedUploadFiles.length === 0) return;
+      if (isSubmittingUpload || selectedUploadFiles.length === 0) return;
+      isSubmittingUpload = true;
       printEl.submitUploadBtn.disabled = true;
-      const copies = parseInt(printEl.uploadCopies.value, 10) || 1;
-      const orientation = printEl.uploadOrientation.value;
-      const note = printEl.uploadNote.value.trim();
+      printEl.submitUploadBtnLabel.textContent = 'Invio in corso...';
+
+      const filesToSend = [...selectedUploadFiles];
 
       try {
-        for (const file of selectedUploadFiles) {
+        for (const file of filesToSend) {
           if (file.size > 25 * 1024 * 1024) {
             throw new Error(`Il file "${file.name}" supera il limite di 25 MB.`);
           }
@@ -1462,13 +1339,10 @@
           await callAppsScript('enqueuePrintJob', {
             fileName: file.name,
             base64Data: b64,
-            copies,
-            orientation,
-            note,
             sourceDevice: detectDeviceLabel()
           });
         }
-        const count = selectedUploadFiles.length;
+        const count = filesToSend.length;
         selectedUploadFiles = [];
         printEl.fileInput.value = '';
         printEl.filesPreview.classList.add('hidden');
@@ -1477,88 +1351,14 @@
         refreshPrintQueue();
       } catch (err) {
         showPrintAlert('Errore invio PDF: ' + err.message, 'error');
+      } finally {
+        isSubmittingUpload = false;
+        printEl.submitUploadBtnLabel.textContent = 'Invia alla Stampante';
         printEl.submitUploadBtn.disabled = selectedUploadFiles.length === 0;
       }
     });
 
-    // --- Tab 2: Etichetta Rapida ---
-    printEl.quickLabelForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      printEl.submitLabelBtn.disabled = true;
-      try {
-        await callAppsScript('createQuickLabelAndEnqueue', {
-          targa: printEl.labelTarga.value.trim().toUpperCase(),
-          cliente: printEl.labelCliente.value.trim(),
-          data: printEl.labelData.value.trim(),
-          extra: printEl.labelExtra.value.trim(),
-          copies: parseInt(printEl.labelCopies.value, 10) || 1,
-          sourceDevice: detectDeviceLabel()
-        });
-        showPrintAlert(`Etichetta ${printEl.labelTarga.value.trim().toUpperCase()} inviata in stampa.`, 'success');
-        printEl.labelTarga.value = '';
-        printEl.labelCliente.value = '';
-        printEl.labelExtra.value = '';
-        refreshPrintQueue();
-      } catch (err) {
-        showPrintAlert('Errore creazione etichetta: ' + err.message, 'error');
-      } finally {
-        printEl.submitLabelBtn.disabled = false;
-      }
-    });
-
-    // --- Tab 3: Scegli PDF da Google Drive ---
-    async function loadDrivePdfsList() {
-      printEl.driveListContainer.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Ricerca PDF su Google Drive...</div>';
-      try {
-        cachedDrivePdfs = await callAppsScript('listDrivePdfs');
-        renderDrivePdfsList();
-      } catch (err) {
-        printEl.driveListContainer.innerHTML = `<div class="p-6 text-center text-xs text-red-600">${escapeHtml(err.message)}</div>`;
-      }
-    }
-
-    function renderDrivePdfsList() {
-      const q = printEl.driveSearch.value.trim().toLowerCase();
-      const filtered = cachedDrivePdfs.filter(f =>
-        f.name.toLowerCase().includes(q) || f.folder.toLowerCase().includes(q)
-      );
-      if (filtered.length === 0) {
-        printEl.driveListContainer.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Nessun file PDF trovato su Drive.</div>';
-        return;
-      }
-      printEl.driveListContainer.innerHTML = filtered.map(f => `
-        <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
-          <div class="min-w-0">
-            <p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(f.name)}</p>
-            <p class="text-xs text-slate-500">Cartella: ${escapeHtml(f.folder)} &bull; ${escapeHtml(f.updatedText)}</p>
-          </div>
-          <button type="button" onclick="sendDrivePdfToPrint('${escapeHtml(f.id)}', '${escapeHtml(f.name).replace(/'/g, "\\'")}')"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
-            Stampa
-          </button>
-        </div>
-      `).join('');
-    }
-
-    async function sendDrivePdfToPrint(driveFileId, fileName) {
-      try {
-        await callAppsScript('enqueuePrintJob', {
-          driveFileId,
-          fileName,
-          copies: parseInt(printEl.driveCopies.value, 10) || 1,
-          orientation: printEl.driveOrientation.value,
-          sourceDevice: detectDeviceLabel()
-        });
-        showPrintAlert(`"${fileName}" inviato alla stampante ZDesigner.`, 'success');
-        refreshPrintQueue();
-      } catch (err) {
-        showPrintAlert('Errore invio PDF da Drive: ' + err.message, 'error');
-      }
-    }
-
     printEl.refreshBtn.addEventListener('click', () => refreshPrintQueue());
-    printEl.reloadDrivePdfsBtn.addEventListener('click', loadDrivePdfsList);
-    printEl.driveSearch.addEventListener('input', renderDrivePdfsList);
 
     if (sessionStorage.getItem(AUTH_SESSION_KEY)) {
       unlockApp();
