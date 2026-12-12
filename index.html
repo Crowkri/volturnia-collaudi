@@ -256,9 +256,9 @@
             <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">3</span>
             <div>
               <h2 class="font-semibold text-slate-900">
-                Veicoli in Seduta <span id="rowCountBadge" class="ml-1.5 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">0</span>
+                Autocarri in Seduta <span id="rowCountBadge" class="ml-1.5 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">0</span>
               </h2>
-              <p class="text-xs text-slate-500">Targa da C10:C35 &bull; Cliente da E10:G35 (modificabili al volo)</p>
+              <p class="text-xs text-slate-500">Solo autocarri (anno immatricolazione in D10:D35) &bull; Targa C10:C35 &bull; Cliente E10:G35</p>
             </div>
           </div>
 
@@ -289,7 +289,7 @@
             </thead>
             <tbody id="desktopTableBody" class="divide-y divide-slate-100 text-sm">
               <tr>
-                <td colspan="5" class="py-10 text-center text-slate-400">Seleziona una data seduta per visualizzare i veicoli.</td>
+                <td colspan="5" class="py-10 text-center text-slate-400">Seleziona una data seduta per visualizzare gli autocarri.</td>
               </tr>
             </tbody>
           </table>
@@ -297,7 +297,7 @@
 
         <div id="mobileCardsContainer" class="md:hidden divide-y divide-slate-200">
           <div class="p-8 text-center text-sm text-slate-400">
-            Seleziona una data seduta per visualizzare i veicoli.
+            Seleziona una data seduta per visualizzare gli autocarri.
           </div>
         </div>
       </section>
@@ -324,7 +324,7 @@
         <div class="flex items-center gap-2.5">
           <button type="button" id="refreshPrintQueueBtn"
             class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-            Aggiorna coda
+            Aggiorna
           </button>
           <button type="button" id="printerLogoutBtn"
             class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
@@ -387,30 +387,80 @@
         </div>
       </section>
 
-      <!-- Coda di Stampa & Storico Recente -->
+      <!-- SEZIONE 1: CODA DI STAMPA ATTIVA (Polling ogni 6s) -->
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
             <h2 class="font-semibold text-slate-900">
-              Coda di Stampa &amp; Storico Recente
+              Coda di Stampa Attiva
               <span id="pendingQueueCount" class="ml-1.5 text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0 in coda</span>
             </h2>
-            <p class="text-xs text-slate-500">Include le stampe inviate da dispositivi remoti e da chiavetta USB &bull; Aggiornamento ogni 6 secondi</p>
+            <p class="text-xs text-slate-500">Documenti in attesa di stampa &bull; Monitoraggio automatico ogni 6 secondi</p>
           </div>
-
-          <button type="button" id="clearLogsBtn" disabled
-            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-50 hover:bg-red-100 disabled:bg-slate-100 text-red-700 disabled:text-slate-400 border border-red-200 disabled:border-slate-200 transition shrink-0">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-            </svg>
-            <span>Elimina log</span>
-          </button>
         </div>
 
-        <!-- Barra di conferma eliminazione log (senza uso di confirm() nativo) -->
+        <div id="pendingQueueList" class="divide-y divide-slate-100">
+          <div class="p-6 text-center text-xs text-slate-400">
+            Nessun documento attualmente in coda.
+          </div>
+        </div>
+      </section>
+
+      <!-- SEZIONE 2: STORICO STAMPE (Caricato su Google Sheets + Paginazione + Filtri) -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-semibold text-slate-900">
+                Storico Stampe
+                <span id="historyTotalBadge" class="ml-1.5 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">0</span>
+              </h2>
+              <p class="text-xs text-slate-500">Archiviato su Google Sheets (Web App e Chiavetta USB)</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <a id="openLogSheetLink" href="#" target="_blank" rel="noopener noreferrer"
+                class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+                <span>Apri Foglio Google</span>
+              </a>
+
+              <button type="button" id="clearLogsBtn" disabled
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 hover:bg-red-100 disabled:bg-slate-100 text-red-700 disabled:text-slate-400 border border-red-200 disabled:border-slate-200 transition shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+                <span>Svuota storico</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filtri rapidi -->
+          <div id="logFilterBar" class="flex flex-wrap items-center gap-1.5 pt-1">
+            <button type="button" data-filter="all" class="log-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">
+              Tutti
+            </button>
+            <button type="button" data-filter="printed" class="log-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              Stampati
+            </button>
+            <button type="button" data-filter="error" class="log-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              Solo Errori
+            </button>
+            <button type="button" data-filter="webapp" class="log-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              Web App
+            </button>
+            <button type="button" data-filter="usb" class="log-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              Chiavetta USB
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra di conferma eliminazione log -->
         <div id="clearLogsConfirmBar" class="hidden px-4 sm:px-5 py-3 bg-red-50 border-b border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p class="text-xs font-medium text-red-800">
-            Confermi l'eliminazione definitiva di tutti i log salvati (stampati ed errori)? I file ancora in coda resteranno intatti.
+            Confermi l'eliminazione definitiva di tutto lo storico salvato sul Foglio Google e dei PDF archiviati? La coda attiva resterà intatta.
           </p>
           <div class="flex items-center gap-2 shrink-0">
             <button type="button" id="cancelClearLogsBtn"
@@ -419,15 +469,23 @@
             </button>
             <button type="button" id="confirmClearLogsBtn"
               class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition">
-              Sì, elimina log
+              Sì, svuota storico
             </button>
           </div>
         </div>
 
-        <div id="printQueueList" class="divide-y divide-slate-100">
+        <div id="printHistoryList" class="divide-y divide-slate-100">
           <div class="p-8 text-center text-sm text-slate-400">
-            Caricamento coda di stampa...
+            Caricamento storico stampe...
           </div>
+        </div>
+
+        <!-- Pulsante Paginazione "Carica altri" -->
+        <div id="loadMoreLogsContainer" class="hidden p-3.5 bg-slate-50 border-t border-slate-200 text-center">
+          <button type="button" id="loadMoreLogsBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-sm transition">
+            <span>Mostra altri 15 log precedenti</span>
+          </button>
         </div>
       </section>
     </main>
@@ -520,7 +578,8 @@
           printerInitialized = true;
           initPrinterView();
         } else {
-          refreshPrintQueue();
+          refreshPrintQueueOnly();
+          loadPrintHistory(true);
         }
         startPrintPolling();
       }
@@ -815,7 +874,7 @@
 
       if (filtered.length === 0) {
         const emptyMsg = state.rows.length === 0
-          ? 'Nessun veicolo registrato in questa data (intervallo C10:C35 e E10:G35).'
+          ? 'Nessun autocarro registrato in questa data (intervallo C10:C35 con anno immatricolazione in D10:D35).'
           : 'Nessun risultato trovato per la ricerca.';
         el.desktopTableBody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">${emptyMsg}</td></tr>`;
         el.mobileCardsContainer.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">${emptyMsg}</div>`;
@@ -981,9 +1040,8 @@
       if (state.templateType === 'gdoc' && state.templateId) {
         el.downloadAllBtn.disabled = true;
         showAlert(`Creazione file unico con ${state.rows.length} moduli su Drive in corso...`, 'info');
-        const safeDate = state.currentDate.replace(/\//g, '-');
         const folderName = getMonthYearFolder();
-        const batchFileName = `Dichiarazioni_Seduta_${safeDate}`;
+        const batchFileName = `${state.currentDate}_Stampe_Dichiarazioni`;
 
         try {
           const rowsPayload = state.rows.map(row => ({
@@ -1046,8 +1104,19 @@
     el.refreshBtn.addEventListener('click', initApp);
 
     // =====================================================================
-    // FUNZIONE 2: CENTRO STAMPA ETICHETTE REMOTA
+    // FUNZIONE 2: CENTRO STAMPA ETICHETTE REMOTA (CODA + STORICO PAGINATO)
     // =====================================================================
+    const printState = {
+      pendingJobs: [],
+      logs: [],
+      logFilter: 'all',
+      logOffset: 0,
+      logLimit: 15,
+      hasMoreLogs: false,
+      totalLogs: 0,
+      isLoadingLogs: false
+    };
+
     const printEl = {
       alertBox: document.getElementById('printAlertBox'),
       onlineBadge: document.getElementById('printerOnlineBadge'),
@@ -1060,11 +1129,17 @@
       submitUploadBtn: document.getElementById('submitUploadPrintBtn'),
       submitUploadBtnLabel: document.getElementById('submitUploadBtnLabel'),
       pendingCount: document.getElementById('pendingQueueCount'),
+      pendingQueueList: document.getElementById('pendingQueueList'),
+      historyTotalBadge: document.getElementById('historyTotalBadge'),
+      openLogSheetLink: document.getElementById('openLogSheetLink'),
       clearLogsBtn: document.getElementById('clearLogsBtn'),
       clearLogsConfirmBar: document.getElementById('clearLogsConfirmBar'),
       cancelClearLogsBtn: document.getElementById('cancelClearLogsBtn'),
       confirmClearLogsBtn: document.getElementById('confirmClearLogsBtn'),
-      queueList: document.getElementById('printQueueList')
+      logFilterBar: document.getElementById('logFilterBar'),
+      printHistoryList: document.getElementById('printHistoryList'),
+      loadMoreLogsContainer: document.getElementById('loadMoreLogsContainer'),
+      loadMoreLogsBtn: document.getElementById('loadMoreLogsBtn')
     };
 
     function showPrintAlert(msg, type = 'info') {
@@ -1082,14 +1157,15 @@
     }
 
     function initPrinterView() {
-      refreshPrintQueue();
+      refreshPrintQueueOnly();
+      loadPrintHistory(true);
     }
 
     function startPrintPolling() {
       stopPrintPolling();
       printPollingTimer = setInterval(() => {
         if (!authEl.printer.classList.contains('hidden')) {
-          refreshPrintQueue(true);
+          refreshPrintQueueOnly(true);
         }
       }, 6000);
     }
@@ -1139,11 +1215,24 @@
       }
     }
 
-    async function refreshPrintQueue(silent = false) {
+    /**
+     * Aggiorna SOLO lo stato della stampante e la coda attiva (polling veloce).
+     * Se rileva che un lavoro in coda è stato completato, ricarica automaticamente la prima pagina dello storico.
+     */
+    async function refreshPrintQueueOnly(silent = false) {
       try {
+        const previousPendingCount = printState.pendingJobs.length;
         const res = await callAppsScript('getPrinterStatusAndQueue');
         updatePrinterStatusBadges(res.printerStatus);
-        renderPrintQueueList(res.jobs || []);
+
+        const newPending = res.pendingJobs || [];
+        printState.pendingJobs = newPending;
+        renderPendingQueueList(newPending);
+
+        // Se la coda è diminuita (es. un lavoro è appena stato stampato), aggiorna lo storico
+        if (silent && previousPendingCount > 0 && newPending.length < previousPendingCount) {
+          loadPrintHistory(true, true);
+        }
       } catch (err) {
         if (!silent) {
           showPrintAlert('Errore aggiornamento coda di stampa: ' + err.message, 'error');
@@ -1151,32 +1240,120 @@
       }
     }
 
-    function renderPrintQueueList(jobs) {
-      const pending = jobs.filter(j => j.status === 'pending' || j.status === 'processing');
-      const completedLogs = jobs.filter(j => j.status === 'printed' || j.status === 'error');
-      printEl.pendingCount.textContent = `${pending.length} in coda`;
-      printEl.clearLogsBtn.disabled = completedLogs.length === 0;
+    function renderPendingQueueList(pendingJobs) {
+      printEl.pendingCount.textContent = `${pendingJobs.length} in coda`;
 
-      if (completedLogs.length === 0) {
-        printEl.clearLogsConfirmBar.classList.add('hidden');
-      }
-
-      if (jobs.length === 0) {
-        printEl.queueList.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">Nessun documento in coda o nello storico recente.</div>';
+      if (pendingJobs.length === 0) {
+        printEl.pendingQueueList.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Nessun documento attualmente in coda.</div>';
         return;
       }
 
-      printEl.queueList.innerHTML = jobs.map(job => {
+      printEl.pendingQueueList.innerHTML = pendingJobs.map(job => {
+        const badge = job.status === 'processing'
+          ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">In stampa...</span>'
+          : '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">In attesa</span>';
+
+        const cancelBtn = job.status === 'pending'
+          ? `<button type="button" onclick="cancelQueuedJob('${escapeHtml(job.jobId)}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition">Annulla</button>`
+          : '';
+
+        return `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-indigo-50/20">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                ${badge}
+                <span class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(job.fileName)}</span>
+              </div>
+              <p class="text-xs text-slate-500">
+                Inviato da <span class="font-medium text-slate-700">${escapeHtml(job.sourceDevice || 'Web App')}</span> il ${escapeHtml(job.createdAtText || '')}
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${job.fileUrl ? `<a href="${escapeHtml(job.fileUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition">Apri PDF</a>` : ''}
+              ${cancelBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Carica lo storico dei log dal Google Sheet con paginazione e filtri.
+     */
+    async function loadPrintHistory(reset = false, silent = false) {
+      if (printState.isLoadingLogs) return;
+      printState.isLoadingLogs = true;
+
+      if (reset) {
+        printState.logOffset = 0;
+        if (!silent) {
+          printEl.printHistoryList.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">Caricamento storico stampe...</div>';
+        }
+      } else {
+        printEl.loadMoreLogsBtn.disabled = true;
+        printEl.loadMoreLogsBtn.textContent = 'Caricamento...';
+      }
+
+      try {
+        const res = await callAppsScript('getPrintLogs', {
+          limit: printState.logLimit,
+          offset: printState.logOffset,
+          filter: printState.logFilter
+        });
+
+        const newLogs = res.logs || [];
+        if (reset) {
+          printState.logs = newLogs;
+        } else {
+          printState.logs = [...printState.logs, ...newLogs];
+        }
+
+        printState.logOffset = printState.logs.length;
+        printState.totalLogs = res.total || 0;
+        printState.hasMoreLogs = Boolean(res.hasMore);
+
+        if (res.sheetUrl) {
+          printEl.openLogSheetLink.href = res.sheetUrl;
+          printEl.openLogSheetLink.classList.remove('hidden');
+        }
+
+        renderPrintHistoryList();
+      } catch (err) {
+        if (!silent) {
+          showPrintAlert('Errore lettura storico stampe: ' + err.message, 'error');
+        }
+      } finally {
+        printState.isLoadingLogs = false;
+        printEl.loadMoreLogsBtn.disabled = false;
+        printEl.loadMoreLogsBtn.textContent = 'Mostra altri 15 log precedenti';
+      }
+    }
+
+    function renderPrintHistoryList() {
+      printEl.historyTotalBadge.textContent = printState.totalLogs;
+      printEl.clearLogsBtn.disabled = printState.totalLogs === 0;
+
+      if (printState.totalLogs === 0) {
+        printEl.clearLogsConfirmBar.classList.add('hidden');
+      }
+
+      if (printState.hasMoreLogs) {
+        printEl.loadMoreLogsContainer.classList.remove('hidden');
+      } else {
+        printEl.loadMoreLogsContainer.classList.add('hidden');
+      }
+
+      if (printState.logs.length === 0) {
+        printEl.printHistoryList.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">Nessun log trovato per il filtro selezionato.</div>';
+        return;
+      }
+
+      printEl.printHistoryList.innerHTML = printState.logs.map(job => {
         const isUsb = job.sourceType === 'usb' || String(job.jobId || '').startsWith('USB_');
         let badge = '';
         let actionBtns = '';
 
-        if (job.status === 'processing') {
-          badge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">In stampa...</span>';
-        } else if (job.status === 'pending') {
-          badge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">In attesa</span>';
-          actionBtns = `<button type="button" onclick="cancelQueuedJob('${escapeHtml(job.jobId)}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition">Annulla</button>`;
-        } else if (job.status === 'printed') {
+        if (job.status === 'printed') {
           badge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Stampato</span>';
           if (job.pdfFileId) {
             actionBtns += `<button type="button" onclick="reprintQueuedJob('${escapeHtml(job.jobId)}', 'printed')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">Ristampa</button>`;
@@ -1195,7 +1372,6 @@
           : '';
 
         const actionVerb = isUsb ? 'Stampato da' : 'Inviato da';
-
         const errLine = job.errorMessage
           ? `<p class="text-xs text-red-600 mt-1">${escapeHtml(job.errorMessage)}</p>`
           : '';
@@ -1222,11 +1398,34 @@
       }).join('');
     }
 
+    // Gestione filtri rapido storico
+    printEl.logFilterBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.log-filter-btn');
+      if (!btn) return;
+      const newFilter = btn.getAttribute('data-filter');
+      if (newFilter === printState.logFilter) return;
+
+      printState.logFilter = newFilter;
+      document.querySelectorAll('.log-filter-btn').forEach(b => {
+        if (b === btn) {
+          b.className = 'log-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition';
+        } else {
+          b.className = 'log-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        }
+      });
+
+      loadPrintHistory(true);
+    });
+
+    printEl.loadMoreLogsBtn.addEventListener('click', () => {
+      loadPrintHistory(false);
+    });
+
     async function cancelQueuedJob(jobId) {
       try {
         await callAppsScript('cancelPrintJob', { jobId });
         showPrintAlert('Stampa annullata.', 'success');
-        refreshPrintQueue();
+        refreshPrintQueueOnly();
       } catch (err) {
         showPrintAlert('Errore annullamento: ' + err.message, 'error');
       }
@@ -1236,7 +1435,7 @@
       try {
         await callAppsScript('reprintJob', { jobId, fromStatus });
         showPrintAlert('Documento rimesso in coda di stampa.', 'success');
-        refreshPrintQueue();
+        refreshPrintQueueOnly();
       } catch (err) {
         showPrintAlert('Errore ristampa: ' + err.message, 'error');
       }
@@ -1246,7 +1445,7 @@
       try {
         await callAppsScript('deletePrintLog', { jobId, fromStatus });
         showPrintAlert('Log eliminato.', 'success');
-        refreshPrintQueue();
+        loadPrintHistory(true);
       } catch (err) {
         showPrintAlert('Errore eliminazione log: ' + err.message, 'error');
       }
@@ -1266,13 +1465,13 @@
       try {
         await callAppsScript('clearPrintLogs');
         printEl.clearLogsConfirmBar.classList.add('hidden');
-        showPrintAlert('Tutti i log salvati sono stati eliminati.', 'success');
-        refreshPrintQueue();
+        showPrintAlert('Storico stampe svuotato.', 'success');
+        loadPrintHistory(true);
       } catch (err) {
-        showPrintAlert('Errore durante l\'eliminazione dei log: ' + err.message, 'error');
+        showPrintAlert('Errore durante l\'eliminazione dello storico: ' + err.message, 'error');
       } finally {
         printEl.confirmClearLogsBtn.disabled = false;
-        printEl.confirmClearLogsBtn.textContent = 'Sì, elimina log';
+        printEl.confirmClearLogsBtn.textContent = 'Sì, svuota storico';
       }
     });
 
@@ -1348,7 +1547,7 @@
         printEl.filesPreview.classList.add('hidden');
         printEl.filesPreview.innerHTML = '';
         showPrintAlert(`Inviati ${count} PDF alla coda di stampa ZDesigner ZD220.`, 'success');
-        refreshPrintQueue();
+        refreshPrintQueueOnly();
       } catch (err) {
         showPrintAlert('Errore invio PDF: ' + err.message, 'error');
       } finally {
@@ -1358,7 +1557,10 @@
       }
     });
 
-    printEl.refreshBtn.addEventListener('click', () => refreshPrintQueue());
+    printEl.refreshBtn.addEventListener('click', () => {
+      refreshPrintQueueOnly();
+      loadPrintHistory(true);
+    });
 
     if (sessionStorage.getItem(AUTH_SESSION_KEY)) {
       unlockApp();
