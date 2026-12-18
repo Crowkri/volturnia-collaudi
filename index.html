@@ -2567,19 +2567,19 @@
 
     // Delegazione click sui risultati archivio
     archEl.resultsContainer.addEventListener('click', (e) => {
-       startBtn = e.target.closest('[data-start-full-sync]');
+      const startBtn = e.target.closest('[data-start-full-sync]');
       if (startBtn) {
         startOrResumeFullArchiveSync(false);
         return;
       }
-       liveBtn = e.target.closest('[data-trigger-live]');
+      const liveBtn = e.target.closest('[data-trigger-live]');
       if (liveBtn) {
         runLiveDriveSearch();
         return;
       }
-       btn = e.target.closest('[data-action]');
+      const btn = e.target.closest('[data-action]');
       if (!btn) return;
-       action = btn.getAttribute('data-action');
+      const action = btn.getAttribute('data-action');
       if (action === 'view-pdf') {
         openPdfViewerModal({
           fileId: btn.getAttribute('data-file-id'),
@@ -2596,7 +2596,7 @@
           btn.getAttribute('data-file-name')
         );
       } else if (action === 'toggle-group') {
-         key = btn.getAttribute('data-name-key');
+        const key = btn.getAttribute('data-name-key');
         archiveState.expandedGroups[key] = !archiveState.expandedGroups[key];
         renderArchiveResults();
       }
@@ -2631,11 +2631,11 @@
         let res = await callAppsScript(resumeExisting ? 'continuePdfArchiveSync' : 'startPdfArchiveSync');
 
         while (!res.done && !archiveState.syncAbort) {
-           proc = Number(res.processedFolders || 0);
-           rem = Number(res.remainingFolders || 0);
-           found = Number(res.foundFiles || 0);
-           totalEst = Math.max(proc + rem, 1);
-           pct = Math.min(96, Math.max(6, Math.round((proc / totalEst) * 100)));
+          const proc = Number(res.processedFolders || 0);
+          const rem = Number(res.remainingFolders || 0);
+          const found = Number(res.foundFiles || 0);
+          const totalEst = Math.max(proc + rem, 1);
+          const pct = Math.min(96, Math.max(6, Math.round((proc / totalEst) * 100)));
 
           archEl.syncProgressBar.style.width = pct + '%';
           archEl.syncStatsText.textContent =
@@ -2664,7 +2664,7 @@
         }
         await initPdfArchiveView();
       } catch (err) {
-        showArchiveAlert("Errore durante la scansione dell'archivio: " + err.message, 'error');
+        showArchiveAlert('Errore durante la scansione dell\'archivio: ' + err.message, 'error');
       } finally {
         archiveState.syncRunning = false;
         setSyncButtonsDisabled(false);
@@ -2676,15 +2676,14 @@
       if (archiveState.syncRunning) return;
       hideArchiveAlert();
       setSyncButtonsDisabled(true);
-       prevText = archEl.recentSyncBtn.innerHTML;
+      const prevText = archEl.recentSyncBtn.innerHTML;
       archEl.recentSyncBtn.textContent = 'Aggiornamento...';
 
       try {
-         res = await callAppsScript('syncRecentPdfArchive');
+        const res = await callAppsScript('syncRecentPdfArchive');
         if (res.needsFullSync) {
-          setSyncButtonsDisabled(false);
           archEl.recentSyncBtn.innerHTML = prevText;
-          startOrResumeFullArchiveSync(false);
+          await startOrResumeFullArchiveSync(false);
           return;
         }
         showArchiveAlert(
@@ -2707,7 +2706,7 @@
     archEl.recentSyncBtn.addEventListener('click', runQuickRecentSync);
     archEl.headerSyncBtn.addEventListener('click', runQuickRecentSync);
     archEl.fullSyncBtn.addEventListener('click', () => {
-       hasResume = Boolean(archiveState.stats && archiveState.stats.hasUnfinishedSync);
+      const hasResume = Boolean(archiveState.stats && archiveState.stats.hasUnfinishedSync);
       startOrResumeFullArchiveSync(hasResume);
     });
     archEl.cancelSyncBtn.addEventListener('click', async () => {
@@ -2718,7 +2717,7 @@
     });
 
     archEl.searchInput.addEventListener('input', () => {
-       val = archEl.searchInput.value;
+      const val = archEl.searchInput.value;
       archEl.clearSearchBtn.classList.toggle('hidden', val.length === 0);
       archiveState.query = val.trim();
       clearTimeout(archiveState.searchTimer);
@@ -2825,22 +2824,22 @@
       archEl.viewerPages.classList.add('hidden');
       archEl.viewerZoomControls.classList.add('opacity-40', 'pointer-events-none');
       archEl.toggleModeBtn.textContent = 'Vista Integrata';
-       embedUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(archiveState.viewerFile.fileId) + '/preview';
+      const embedUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(archiveState.viewerFile.fileId) + '/preview';
       archEl.viewerIframe.src = embedUrl;
       archEl.viewerIframe.classList.remove('hidden');
     }
 
     async function renderPdfJsPages() {
-       pdfDoc = archiveState.viewerPdfDoc;
+      const pdfDoc = archiveState.viewerPdfDoc;
       if (!pdfDoc) return;
-       seq = ++archiveState.viewerRenderSeq;
-       numPages = pdfDoc.numPages;
+      const seq = ++archiveState.viewerRenderSeq;
+      const numPages = pdfDoc.numPages;
       archEl.pageInfo.textContent = numPages + (numPages === 1 ? ' pagina' : ' pagine');
       archEl.zoomLabel.textContent = Math.round(archiveState.viewerZoom * 100) + '%';
       archEl.viewerPages.innerHTML = '';
       archEl.viewerPages.classList.remove('hidden');
 
-       dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       for (let pageNum = 1; pageNum <= numPages; pageNum++) {
         if (seq !== archiveState.viewerRenderSeq) return;
         const page = await pdfDoc.getPage(pageNum);
@@ -2913,7 +2912,7 @@
           archEl.viewerLoading.classList.add('hidden');
           archEl.viewerErrorText.textContent =
             'Il file supera il limite di anteprima integrata (' + formatFileSize(res.sizeBytes) +
-            '). Puoi aprirlo tramite l'anteprima Google Drive o direttamente in una nuova scheda.';
+            '). Puoi aprirlo tramite l\'anteprima Google Drive o direttamente in una nuova scheda.';
           archEl.viewerError.classList.remove('hidden');
           return;
         }
@@ -2931,7 +2930,7 @@
       } catch (err) {
         if (!archiveState.viewerFile || archiveState.viewerFile.fileId !== fileMeta.fileId) return;
         archEl.viewerLoading.classList.add('hidden');
-        archEl.viewerErrorText.textContent = 'Impossibile generare l'anteprima integrata: ' + err.message;
+        archEl.viewerErrorText.textContent = 'Impossibile generare l\'anteprima integrata: ' + err.message;
         archEl.viewerError.classList.remove('hidden');
       }
     }
@@ -3120,7 +3119,7 @@
       archEl.clientModalFilesCount.textContent = linked.length + (linked.length === 1 ? ' file' : ' file');
       if (linked.length === 0) {
         archEl.clientModalLinkedFiles.innerHTML =
-          '<div class="text-xs text-slate-500 py-2">Nessun file ancora indicizzato con questo nome. L'associazione sarà comunque applicata automaticamente appena il file verrà indicizzato.</div>';
+          '<div class="text-xs text-slate-500 py-2">Nessun file ancora indicizzato con questo nome. L\'associazione sarà comunque applicata automaticamente appena il file verrà indicizzato.</div>';
       } else {
         archEl.clientModalLinkedFiles.innerHTML = linked.map(f =>
           '<div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs">' +
