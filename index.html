@@ -2509,7 +2509,7 @@
 
       items.forEach(item => {
         const linkedBadge = item.linkedCount > 1
-          ? '<span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200" title="File con lo stesso nome nell'archivio">' + item.linkedCount + ' file</span>'
+          ? '<span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200" title="File con lo stesso nome nell\'archivio">' + item.linkedCount + ' file</span>'
           : '';
         const dateText = item.sessionDateIt ? item.sessionDateIt : '';
         const folderText = item.folderPath || 'Cartella radice';
@@ -2567,19 +2567,19 @@
 
     // Delegazione click sui risultati archivio
     archEl.resultsContainer.addEventListener('click', (e) => {
-      const startBtn = e.target.closest('[data-start-full-sync]');
+       startBtn = e.target.closest('[data-start-full-sync]');
       if (startBtn) {
         startOrResumeFullArchiveSync(false);
         return;
       }
-      const liveBtn = e.target.closest('[data-trigger-live]');
+       liveBtn = e.target.closest('[data-trigger-live]');
       if (liveBtn) {
         runLiveDriveSearch();
         return;
       }
-      const btn = e.target.closest('[data-action]');
+       btn = e.target.closest('[data-action]');
       if (!btn) return;
-      const action = btn.getAttribute('data-action');
+       action = btn.getAttribute('data-action');
       if (action === 'view-pdf') {
         openPdfViewerModal({
           fileId: btn.getAttribute('data-file-id'),
@@ -2596,7 +2596,7 @@
           btn.getAttribute('data-file-name')
         );
       } else if (action === 'toggle-group') {
-        const key = btn.getAttribute('data-name-key');
+         key = btn.getAttribute('data-name-key');
         archiveState.expandedGroups[key] = !archiveState.expandedGroups[key];
         renderArchiveResults();
       }
@@ -2631,11 +2631,11 @@
         let res = await callAppsScript(resumeExisting ? 'continuePdfArchiveSync' : 'startPdfArchiveSync');
 
         while (!res.done && !archiveState.syncAbort) {
-          const proc = Number(res.processedFolders || 0);
-          const rem = Number(res.remainingFolders || 0);
-          const found = Number(res.foundFiles || 0);
-          const totalEst = Math.max(proc + rem, 1);
-          const pct = Math.min(96, Math.max(6, Math.round((proc / totalEst) * 100)));
+           proc = Number(res.processedFolders || 0);
+           rem = Number(res.remainingFolders || 0);
+           found = Number(res.foundFiles || 0);
+           totalEst = Math.max(proc + rem, 1);
+           pct = Math.min(96, Math.max(6, Math.round((proc / totalEst) * 100)));
 
           archEl.syncProgressBar.style.width = pct + '%';
           archEl.syncStatsText.textContent =
@@ -2676,11 +2676,11 @@
       if (archiveState.syncRunning) return;
       hideArchiveAlert();
       setSyncButtonsDisabled(true);
-      const prevText = archEl.recentSyncBtn.innerHTML;
+       prevText = archEl.recentSyncBtn.innerHTML;
       archEl.recentSyncBtn.textContent = 'Aggiornamento...';
 
       try {
-        const res = await callAppsScript('syncRecentPdfArchive');
+         res = await callAppsScript('syncRecentPdfArchive');
         if (res.needsFullSync) {
           setSyncButtonsDisabled(false);
           archEl.recentSyncBtn.innerHTML = prevText;
@@ -2707,7 +2707,7 @@
     archEl.recentSyncBtn.addEventListener('click', runQuickRecentSync);
     archEl.headerSyncBtn.addEventListener('click', runQuickRecentSync);
     archEl.fullSyncBtn.addEventListener('click', () => {
-      const hasResume = Boolean(archiveState.stats && archiveState.stats.hasUnfinishedSync);
+       hasResume = Boolean(archiveState.stats && archiveState.stats.hasUnfinishedSync);
       startOrResumeFullArchiveSync(hasResume);
     });
     archEl.cancelSyncBtn.addEventListener('click', async () => {
@@ -2718,7 +2718,7 @@
     });
 
     archEl.searchInput.addEventListener('input', () => {
-      const val = archEl.searchInput.value;
+       val = archEl.searchInput.value;
       archEl.clearSearchBtn.classList.toggle('hidden', val.length === 0);
       archiveState.query = val.trim();
       clearTimeout(archiveState.searchTimer);
@@ -2825,22 +2825,22 @@
       archEl.viewerPages.classList.add('hidden');
       archEl.viewerZoomControls.classList.add('opacity-40', 'pointer-events-none');
       archEl.toggleModeBtn.textContent = 'Vista Integrata';
-      const embedUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(archiveState.viewerFile.fileId) + '/preview';
+       embedUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(archiveState.viewerFile.fileId) + '/preview';
       archEl.viewerIframe.src = embedUrl;
       archEl.viewerIframe.classList.remove('hidden');
     }
 
     async function renderPdfJsPages() {
-      const pdfDoc = archiveState.viewerPdfDoc;
+       pdfDoc = archiveState.viewerPdfDoc;
       if (!pdfDoc) return;
-      const seq = ++archiveState.viewerRenderSeq;
-      const numPages = pdfDoc.numPages;
+       seq = ++archiveState.viewerRenderSeq;
+       numPages = pdfDoc.numPages;
       archEl.pageInfo.textContent = numPages + (numPages === 1 ? ' pagina' : ' pagine');
       archEl.zoomLabel.textContent = Math.round(archiveState.viewerZoom * 100) + '%';
       archEl.viewerPages.innerHTML = '';
       archEl.viewerPages.classList.remove('hidden');
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+       dpr = Math.min(window.devicePixelRatio || 1, 2);
       for (let pageNum = 1; pageNum <= numPages; pageNum++) {
         if (seq !== archiveState.viewerRenderSeq) return;
         const page = await pdfDoc.getPage(pageNum);
