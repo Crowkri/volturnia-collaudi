@@ -2664,7 +2664,7 @@
         }
         await initPdfArchiveView();
       } catch (err) {
-        showArchiveAlert('Errore durante la scansione dell'archivio: ' + err.message, 'error');
+        showArchiveAlert("Errore durante la scansione dell'archivio: " + err.message, 'error');
       } finally {
         archiveState.syncRunning = false;
         setSyncButtonsDisabled(false);
